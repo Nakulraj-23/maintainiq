@@ -17,4 +17,5 @@ frontend/dist/
 # os
 .DS_Store
 emissions.csv
+!docs/results/emissions.csv
 *.tsbuildinfo
