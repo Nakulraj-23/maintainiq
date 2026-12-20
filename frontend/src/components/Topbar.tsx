@@ -3,11 +3,12 @@ import { usePlant } from "../state/plant";
 import { fmtDateTime, toMs } from "../lib/time";
 import { Button } from "./Button";
 import { Chip } from "./Chip";
+import { Info } from "./Info";
 import { Scrubber } from "./Scrubber";
 import { Skeleton } from "./States";
 import { UserMenu } from "./UserMenu";
 
-const STEPS = [{ label: "+1 h", hours: 1 }, { label: "+6 h", hours: 6 }, { label: "+1 d", hours: 24 }] as const;
+const STEPS = [{ label: "+1 hour", hours: 1 }, { label: "+6 hours", hours: 6 }, { label: "+1 day", hours: 24 }] as const;
 
 export function Topbar({ onMenu }: { onMenu?: () => void }) {
   const { status, alerts, stepping, stepBy, runToNextAlert } = usePlant();
@@ -27,18 +28,19 @@ export function Topbar({ onMenu }: { onMenu?: () => void }) {
           <>
             <div className="top-asset-line">
               <span className="top-asset-code">{status.asset.code}</span>
-              <span className="top-asset-name">Air production unit</span>
+              <span className="top-asset-name">Train air compressor</span>
             </div>
             <div className="top-asset-sub">
-              <span>Metro train compressor</span>
-              <Chip tone={real ? "neutral" : "watch"}>{real ? "MetroPT-3 real data" : "Synthetic test data"}</Chip>
+              <span>Air supply unit</span>
+              <Chip tone={real ? "neutral" : "watch"}>{real ? <>Real sensor data <span className="term">(MetroPT-3)</span></> : "Made-up test data"}</Chip>
             </div>
           </>
         ) : <Skeleton w={180} h={32} />}
       </div>
 
       <div className="top-clock" aria-live="off">
-        <span className="top-clock-label" id="plant-clock-label">Plant time</span>
+        <span className="top-clock-label"><span id="plant-clock-label">Simulated time</span>
+          <Info label="Simulated time">We replay recorded 2020 sensor data from a Porto metro train as if it were live.</Info></span>
         {status ? (
           <>
             <time className="top-clock-value" aria-labelledby="plant-clock-label" dateTime={status.replay.cursor}>
@@ -50,7 +52,7 @@ export function Topbar({ onMenu }: { onMenu?: () => void }) {
       </div>
 
       <div className="top-controls">
-        <div className="segmented" role="group" aria-label="Move plant time forward">
+        <div className="segmented" role="group" aria-label="Move simulated time forward">
           {STEPS.map((s) => (
             <button key={s.hours} className="seg-btn" disabled={busy || done || !status} onClick={() => void stepBy(s.hours)}>{s.label}</button>
           ))}

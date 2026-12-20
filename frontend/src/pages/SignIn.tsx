@@ -46,10 +46,10 @@ export default function SignIn() {
         <div className="brand-row"><Mark size={32} /><span className="brand-word brand-word-lg">MaintainIQ</span></div>
         <div className="signin-pitch">
           <h2>Maintenance decisions you can check, line by line.</h2>
-          <p>Watches an air compressor, explains what changed, and shows the proof behind every statement.</p>
+          <p>Watches a train’s air compressor, explains what changed, and shows the proof behind every statement.</p>
         </div>
         <BandArt />
-        <p className="signin-foot">Research prototype. Runs on recorded MetroPT-3 data from a metro train compressor.</p>
+        <p className="signin-foot">Research prototype. It replays recorded sensor data from a Porto metro train (the MetroPT-3 data set).</p>
       </section>
       <main className="signin-form-side" id="main">
         <form className="signin-card" onSubmit={(e) => void submit(e)} noValidate>
@@ -73,7 +73,7 @@ export default function SignIn() {
           <Button type="submit" variant="primary" loading={busy} className="btn-block" icon={<LogIn size={16} strokeWidth={1.75} aria-hidden="true" />}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
-          <p className="signin-demo">Demo accounts: planner, supervisor, admin</p>
+          <p className="signin-demo">Demo accounts: planner (drafts work orders), supervisor (approves them), admin</p>
         </form>
       </main>
     </div>

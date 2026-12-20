@@ -103,10 +103,11 @@ def run_llm_eval(db: Session, *, configured: list[str] | None = None, max_alerts
     reset_replay(db)
 
     today = today or date.today()
+    chain = [p.strip() for p in s.llm_providers.split(",") if p.strip()]
     result = {
         "date": today.isoformat(), "generated_at": datetime.now().isoformat(timespec="seconds"),
         "llm_mode": s.llm_mode, "data_source": asset.data_source,
-        "providers_requested": configured if configured is not None else [p.strip() for p in s.llm_providers.split(",") if p.strip()],
+        "providers_requested": configured if configured is not None else chain,
         "configured": {"summary": summarise(real_rows), "alerts": real_rows},
         "offline": {"summary": summarise(offline_rows), "alerts": offline_rows},
     }
@@ -127,7 +128,8 @@ def print_summary(result: dict, path: Path, say: Callable[[str], None] = print) 
     rows = [
         ("Alerts tested", str(a["alerts"]), str(b["alerts"])),
         ("Statements written", str(a["statements_total"]), str(b["statements_total"])),
-        ("Removed by the fact check", f"{a['statements_removed']} ({a['removed_pct']}%)", f"{b['statements_removed']} ({b['removed_pct']}%)"),
+        ("Removed by the fact check", f"{a['statements_removed']} ({a['removed_pct']}%)",
+         f"{b['statements_removed']} ({b['removed_pct']}%)"),
         ("All statements backed", str(a["verdicts"]["supported"]), str(b["verdicts"]["supported"])),
         ("Some statements removed", str(a["verdicts"]["partial"]), str(b["verdicts"]["partial"])),
         ("Not enough evidence", str(a["verdicts"]["abstain"]), str(b["verdicts"]["abstain"])),

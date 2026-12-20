@@ -21,9 +21,9 @@ const COLUMNS: Column<AlertSummary>[] = [
   { key: "id", header: "Alert", primary: true, render: (a) => <strong>Alert {a.id}</strong> },
   { key: "start", header: "Started", render: (a) => fmtDateTime(toMs(a.start)) },
   { key: "dur", header: "Duration", render: (a) => fmtDuration(toMs(a.end) - toMs(a.start)) },
-  { key: "peak", header: "Peak score", align: "right", render: (a) => a.peak_score.toFixed(2) },
-  { key: "sig", header: "Top signals", render: (a) => a.top_signals.slice(0, 2).map(shortLabel).join(", ") || "None recorded" },
-  { key: "verdict", header: "Diagnosis", render: (a) => <VerdictChip verdict={a.verdict} /> },
+  { key: "peak", header: "Highest unusual-behaviour score", align: "right", render: (a) => a.peak_score.toFixed(2) },
+  { key: "sig", header: "Readings that changed most", render: (a) => a.top_signals.slice(0, 2).map(shortLabel).join(", ") || "None recorded" },
+  { key: "verdict", header: "Fact-checked diagnosis", render: (a) => <VerdictChip verdict={a.verdict} /> },
   { key: "wo", header: "Work order", render: (a) => <WorkOrderChip status={a.work_order?.status} /> },
   { key: "status", header: "Status", render: (a) => <AlertStatusChip status={a.status} /> },
 ];
@@ -41,7 +41,7 @@ export default function Alerts() {
 
   return (
     <>
-      <PageHeader title="Alerts" subtitle="Each alert is a stretch of time when the unit behaved unlike its normal self." />
+      <PageHeader title="Alerts" subtitle="Each alert is a stretch of time when the compressor behaved unlike its normal self. The score is 0 for normal behaviour and rises the more unusual it gets." />
       <Panel flush>
         <div className="toolbar" role="group" aria-label="Filter by status">
           {FILTERS.map((f) => (
@@ -54,11 +54,11 @@ export default function Alerts() {
           : res.loading ? <div className="pad"><SkeletonBlock height={220} label="Loading alerts" /></div>
           : rows.length === 0 ? (
             <EmptyState title={filter === "all" ? "No alerts yet" : `No ${filter} alerts`}>
-              {filter === "all" ? "Use “Run to next alert” in the top bar to replay the recording until the watcher raises one." : "Choose another filter to see the rest."}
+              {filter === "all" ? "Use “Run to next alert” in the top bar to replay the recording until the detector raises one." : "Choose another filter to see the rest."}
             </EmptyState>
           ) : <DataTable columns={COLUMNS} rows={rows} rowKey={(a) => a.id} rowHref={(a) => `/alerts/${a.id}`} caption="Alerts, newest first" />}
       </Panel>
-      {res.data && res.data.length > 0 && <p className="foot-note"><Chip tone="neutral">Tip</Chip> Select a row to see what changed and diagnose it.</p>}
+      {res.data && res.data.length > 0 && <p className="foot-note"><Chip tone="neutral">Tip</Chip> Select a row to see what changed and to get a diagnosis.</p>}
     </>
   );
 }

@@ -46,15 +46,15 @@ export function WorkOrderDetail({ wo, onChanged }: { wo: WorkOrder; onChanged: (
       </Panel>
 
       <Panel title="What to do" labelledBy="wo-actions">
-        {plan.actions.length === 0 ? <p className="muted">The diagnosis kept no repair actions.</p> : (
+        {plan.actions.length === 0 ? <p className="muted">The diagnosis kept no repair steps.</p> : (
           <ol className="actions-list">{plan.actions.map((a, i) => <li key={i}>{a}</li>)}</ol>
         )}
       </Panel>
 
-      <Panel title="Parts and cost" labelledBy="wo-cost" flush>
+      <Panel title="Parts and cost" subtitle="Prices are in Indian rupees (₹)." labelledBy="wo-cost" flush>
         <table className="tbl tbl-tight">
           <caption className="sr-only">Parts, labour and total cost</caption>
-          <thead><tr><th scope="col">Part</th><th scope="col" className="num">Qty</th><th scope="col" className="num">In stock</th><th scope="col" className="num">Cost</th></tr></thead>
+          <thead><tr><th scope="col">Part</th><th scope="col" className="num">Quantity</th><th scope="col" className="num">In stock</th><th scope="col" className="num">Cost</th></tr></thead>
           <tbody>
             {plan.parts.length === 0 && <tr><td colSpan={4} className="muted">No parts needed.</td></tr>}
             {plan.parts.map((p) => {
@@ -79,16 +79,16 @@ export function WorkOrderDetail({ wo, onChanged }: { wo: WorkOrder; onChanged: (
         </table>
       </Panel>
 
-      <Panel title="Downtime window" labelledBy="wo-slot">
+      <Panel title="When the work can happen" subtitle="A period when the train is out of service anyway." labelledBy="wo-slot">
         {slot ? (
           <p className="slot">
             <strong>{fmtDateTime(toMs(slot.start))}</strong> to <strong>{fmtDateTime(toMs(slot.end))}</strong>
-            <span className="muted"> · {fmtDuration(toMs(slot.end) - toMs(slot.start))} available</span>
+            <span className="muted"> · {fmtDuration(toMs(slot.end) - toMs(slot.start))} long</span>
           </p>
         ) : <p className="muted">No maintenance window was found. A person needs to arrange one.</p>}
       </Panel>
 
-      <Panel title="How the planner built this" subtitle="Each step is a read-only tool call. Nothing is booked or ordered until a supervisor approves." labelledBy="wo-steps">
+      <Panel title="How the planning assistant built this" subtitle="Each step only looks something up: parts stock, free time slots, cost. Nothing is booked or ordered until a supervisor approves." labelledBy="wo-steps">
         {plan.problems.length > 0 && (
           <ul className="notices">{plan.problems.map((p, i) => <li key={i} className="notice notice-watch">{p}</li>)}</ul>
         )}

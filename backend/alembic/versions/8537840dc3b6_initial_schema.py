@@ -4,10 +4,10 @@ Revision ID: 8537840dc3b6
 Revises: 
 Create Date: 2026-12-20 15:05:14.808587
 """
-from alembic import op
-import sqlalchemy as sa
 import pgvector.sqlalchemy
+import sqlalchemy as sa
 
+from alembic import op
 
 revision = '8537840dc3b6'
 down_revision = None

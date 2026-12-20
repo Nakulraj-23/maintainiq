@@ -22,7 +22,7 @@ export const BandChart = memo(function BandChart({ data, featureKey, height = 30
   const fmt = (v: number) => v.toFixed(spec.digits);
 
   return (
-    <div className="chart" style={{ height }} role="img" aria-label={`Line chart of ${spec.title.toLowerCase()} in ${spec.unit} over the last 7 days, with the normal range for each hour of the day shaded behind it.`}>
+    <div className="chart" style={{ height }} role="img" aria-label={`Line chart of ${spec.title.toLowerCase()} in ${spec.unitWords} over the last 7 days, with the normal range for each time of day shaded behind it.`}>
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid stroke="var(--line-2)" vertical={false} />
@@ -40,7 +40,7 @@ export const BandChart = memo(function BandChart({ data, featureKey, height = 30
               return (
                 <ChartTip title={fmtDateTime(p.t)} rows={[
                   { label: spec.title, value: p.v === null ? "no reading" : `${fmt(p.v)} ${spec.unit}`, swatch: p.sev === "alarm" ? "alarm" : p.sev === "watch" ? "watch" : "line" },
-                  ...(p.band ? [{ label: "Normal for this hour", value: `${fmt(p.band[0])} to ${fmt(p.band[1])}`, swatch: "band" as const }] : []),
+                  ...(p.band ? [{ label: "Normal for this time of day", value: `${fmt(p.band[0])} to ${fmt(p.band[1])} ${spec.unit}`, swatch: "band" as const }] : []),
                 ]} />
               );
             }} />

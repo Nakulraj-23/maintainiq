@@ -122,6 +122,12 @@ export interface GateStress {
   injected: number; caught: number; catch_rate: number;
   correct_statements_checked: number; correct_wrongly_removed: number; note: string;
 }
+export interface LlmEvalSide {
+  alerts: number; statements_total: number; statements_removed: number; removed_pct: number;
+  verdicts: { supported: number; partial: number; abstain: number };
+  avg_latency_ms: number; providers: Record<string, number>; failed_checks: Record<string, number>;
+}
+export interface LlmEval { date: string; llm_mode: string | null; data_source: string | null; configured: LlmEvalSide; offline: LlmEvalSide }
 export interface SystemInfo {
   asset: { code: string; name: string; data_source: string };
   watcher: {
@@ -134,6 +140,7 @@ export interface SystemInfo {
     detector_metropt3: DetectorEval | null;
     detector_fixture: DetectorEval | null;
     gate_stress: GateStress | null;
+    llm_eval: LlmEval | null;
     functional_checks: { run_date: string; passed: number; total: number } | null;
   };
   carbon: {

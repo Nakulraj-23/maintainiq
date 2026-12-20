@@ -1,14 +1,15 @@
 import { memo } from "react";
 import type { Signal } from "../../api/types";
-import { displayValue, severityOfZ, shortLabel } from "../../lib/signals";
+import { displayValue, severityOfZ, shortLabel, zWords } from "../../lib/signals";
 
 /** Position on the track, 0 to 50 percent from the centre. A log scale keeps a +400 change from hiding a +10 one. */
 const pos = (z: number, limit: number) => (Math.log1p(Math.abs(z)) / Math.log1p(limit)) * 50;
 
 /**
  * Diverging bars: the centre line is "normal", right is higher, left is lower.
- * The shaded middle is the normal band (within 2 deviations); bars are coloured only when outside it.
- * The scale is compressed (logarithmic); the printed number is always the true distance.
+ * The shaded middle is the normal zone (within 2 times the usual variation); bars are coloured only outside it.
+ * The scale is compressed (logarithmic) so a huge change does not hide a small one; the words under each bar
+ * give the size in plain terms.
  */
 export const ZBars = memo(function ZBars({ signals }: { signals: Signal[] }) {
   const limit = Math.max(6, ...signals.map((s) => Math.abs(s.z)));
@@ -18,29 +19,25 @@ export const ZBars = memo(function ZBars({ signals }: { signals: Signal[] }) {
       {signals.map((s) => {
         const sev = severityOfZ(s.z);
         const w = pos(s.z, limit);
-        const inside = w > 36;
         const obs = displayValue(s, s.observed);
         const nor = displayValue(s, s.normal);
-        const dir = s.z >= 0 ? "higher" : "lower";
-        const side = s.z >= 0 ? "left" : "right";
+        const zw = zWords(s.z);
+        const name = shortLabel(s.label);
         return (
           <li key={s.feature} className="zrow">
             <div className="zrow-top">
-              <span className="zrow-label">{shortLabel(s.label)}</span>
+              <span className="zrow-label">{name}</span>
               <span className="zrow-values">
                 <strong>{obs.text}</strong> <span className="zrow-unit">{obs.unit}</span>
-                <span className="zrow-vs"> vs normal </span>{nor.text} <span className="zrow-unit">{nor.unit}</span>
+                <span className="zrow-vs">, normally </span>{nor.text}
               </span>
             </div>
-            <div className="ztrack" role="img" aria-label={`${shortLabel(s.label)} is ${Math.abs(s.z).toFixed(1)} deviations ${dir} than normal`}>
+            <div className="ztrack" role="img" aria-label={`${name}: ${zw.words}, ${zw.size}`}>
               <span className="ztrack-band" style={{ left: `${50 - half}%`, width: `${half * 2}%` }} />
               <span className="ztrack-centre" />
               <span className={`zbar zbar-${sev}`} style={s.z >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }} />
-              <span className={`zrow-z zrow-z-${sev} ${inside ? "zrow-z-in" : ""}`}
-                style={{ [side]: inside ? `calc(50% + 6px)` : `calc(${50 + w}% + 6px)` }}>
-                {s.z > 0 ? "+" : "−"}{Math.abs(s.z).toFixed(1)}
-              </span>
             </div>
+            <p className={`zrow-words zrow-z-${sev}`}><strong>{zw.words}</strong> <span>{zw.size}</span></p>
           </li>
         );
       })}

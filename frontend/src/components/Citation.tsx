@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { BookOpen, Gauge } from "lucide-react";
 import type { Passage, Signal } from "../api/types";
 import { slugTitle } from "../lib/format";
-import { displayValue, severityOfZ, shortLabel } from "../lib/signals";
+import { displayValue, severityOfZ, shortLabel, zWords } from "../lib/signals";
 import { FloatingPanel } from "./FloatingPanel";
 
 interface Props {
@@ -51,7 +51,7 @@ export function Citation({ refId, claim, signals, passages }: Props) {
       </button>
       <FloatingPanel open={open} anchorRef={ref} onClose={() => setOpen(false)} label={`Evidence: ${label.text}`} width={392}>
         <div className="evidence" aria-labelledby={titleId}>
-          <p className="evidence-kicker">{signal ? "Sensor evidence" : "Failure-mode library"}</p>
+          <p className="evidence-kicker">{signal ? "Sensor reading" : "Library of known faults"}</p>
           <h3 className="evidence-title" id={titleId}>{label.text}</h3>
           {signal && <SignalEvidence s={signal} />}
           {passage && highlighted && (
@@ -71,15 +71,16 @@ function SignalEvidence({ s }: { s: Signal }) {
   const obs = displayValue(s, s.observed);
   const nor = displayValue(s, s.normal);
   const sev = severityOfZ(s.z);
+  const zw = zWords(s.z);
   return (
     <>
       <dl className="evidence-grid">
-        <div><dt>Observed</dt><dd className={`sev-${sev}`}>{obs.text} <span>{obs.unit}</span></dd></div>
-        <div><dt>Normal</dt><dd>{nor.text} <span>{nor.unit}</span></dd></div>
-        <div><dt>Distance from normal</dt><dd className={`sev-${sev}`}>{s.z > 0 ? "+" : "−"}{Math.abs(s.z).toFixed(1)} <span>deviations</span></dd></div>
+        <div><dt>Measured during the alert</dt><dd className={`sev-${sev}`}>{obs.text} <span>{obs.unit}</span></dd></div>
+        <div><dt>Usual value</dt><dd>{nor.text} <span>{nor.unit}</span></dd></div>
+        <div><dt>How far from normal</dt><dd className={`sev-${sev}`}>{zw.words}<span className="evidence-size">{zw.size}</span></dd></div>
       </dl>
       <p className="evidence-foot">
-        {s.label} was {s.direction} than normal across the alert. A value beyond 2 deviations counts as unusual and beyond 4 as severe.
+        {shortLabel(s.label)} was {s.direction} than normal across the alert. Up to about 2 times its usual variation counts as normal; beyond 2 is outside normal and beyond 4 is far outside normal.
       </p>
     </>
   );

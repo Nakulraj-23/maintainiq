@@ -2,52 +2,71 @@ import type { AlertStatus, AuditEvent, ToolCall, Verdict, WorkOrderStatus } from
 import { inr } from "./format";
 
 export const ALERT_STATUS_TEXT: Record<AlertStatus, string> = { open: "Open", diagnosed: "Diagnosed", closed: "Closed" };
-export const VERDICT_TEXT: Record<Verdict, string> = { supported: "Supported", partial: "Partly supported", abstain: "Not enough evidence" };
+export const VERDICT_TEXT: Record<Verdict, string> = {
+  supported: "All statements backed by evidence",
+  partial: "Some statements removed for lack of evidence",
+  abstain: "Not enough evidence: a technician should inspect",
+};
+export const VERDICT_SHORT: Record<Verdict, string> = { supported: "All backed by evidence", partial: "Some statements removed", abstain: "Not enough evidence" };
 export const WO_STATUS_TEXT: Record<WorkOrderStatus, string> = {
-  pending_approval: "Pending approval", approved: "Approved", rejected: "Rejected",
+  pending_approval: "Waiting for approval", approved: "Approved", rejected: "Rejected",
 };
 
-/** The failed check, in a few plain words. */
+/** Why the fact check removed a statement, in a few plain words. */
 export const CHECK_TEXT: Record<string, string> = {
-  has_ref: "No evidence cited",
-  ref_exists: "Invented reference",
-  direction: "Wrong direction",
-  numbers: "Invented number",
-  support: "Weak support",
-  relevance: "Passage does not match",
+  has_ref: "No evidence given",
+  ref_exists: "Cited a source that does not exist",
+  direction: "Said up when it went down (or the reverse)",
+  numbers: "Number not in the evidence",
+  support: "Not backed by the cited text",
+  relevance: "Cited text is about something else",
 };
 
-export const GROUP_TEXT = { findings: "Why", checks: "Check first", actions: "Fix" } as const;
+export const GROUP_TEXT = { findings: "What we found", checks: "What to check first", actions: "How to fix it" } as const;
 
-export const AUDIT_GROUPS = ["Sign-in", "Watcher", "Diagnosis", "Work orders", "Replay"] as const;
+export const AUDIT_GROUPS = ["Sign-in", "Detector", "Diagnosis", "Work orders", "Simulation"] as const;
 export type AuditGroup = (typeof AUDIT_GROUPS)[number];
 
 export function auditGroup(action: string): AuditGroup | "Other" {
   if (action.startsWith("user.")) return "Sign-in";
-  if (action.startsWith("watcher.") || action === "alert.opened") return "Watcher";
+  if (action.startsWith("watcher.") || action === "alert.opened") return "Detector";
   if (action === "alert.diagnosed") return "Diagnosis";
   if (action.startsWith("workorder.")) return "Work orders";
-  if (action.startsWith("replay.")) return "Replay";
+  if (action.startsWith("replay.")) return "Simulation";
   return "Other";
 }
 
-export function auditSentence(e: Pick<AuditEvent, "action" | "entity_id">): string {
+const ACTORS: Record<string, string> = {
+  planner: "Planner", supervisor: "Supervisor", admin: "Admin", watcher: "Detector",
+  setup: "Setup script", reset: "Reset script", system: "System", "evaluate-llm": "AI test script",
+};
+export const actorName = (actor: string): string => ACTORS[actor] ?? actor.charAt(0).toUpperCase() + actor.slice(1);
+
+/** "Planner signed in", "Detector opened alert 3", "Supervisor approved work order 2". */
+export function auditSentence(e: Pick<AuditEvent, "action" | "entity_id" | "actor">): string {
   const id = e.entity_id;
+  const who = actorName(e.actor);
   switch (e.action) {
-    case "user.login": return "Signed in";
-    case "watcher.trained": return `Trained watcher model ${id}`;
-    case "alert.opened": return `Opened alert ${id}`;
-    case "alert.diagnosed": return `Diagnosed alert ${id}`;
-    case "workorder.drafted": return `Drafted work order ${id}`;
-    case "workorder.approved": return `Approved work order ${id}`;
-    case "workorder.rejected": return `Rejected work order ${id}`;
-    case "replay.started": return "Started a replay";
+    case "user.login": return `${who} signed in`;
+    case "watcher.trained": return `${who} taught the detector what normal looks like (model ${id})`;
+    case "alert.opened": return `${who} opened alert ${id}`;
+    case "alert.diagnosed": return `${who} diagnosed alert ${id}`;
+    case "workorder.drafted": return `${who} drafted work order ${id}`;
+    case "workorder.approved": return `${who} approved work order ${id}`;
+    case "workorder.rejected": return `${who} rejected work order ${id}`;
+    case "replay.started": return `${who} restarted the simulation`;
     default: {
       const s = e.action.replace(/[._]/g, " ");
-      return s.charAt(0).toUpperCase() + s.slice(1);
+      return `${who}: ${s}`;
     }
   }
 }
+
+/** Plain names for the labels in an audit entry's details. */
+export const DETAIL_KEY: Record<string, string> = {
+  diagnosis_id: "diagnosis", verdict: "result", provider: "AI service", failure_mode: "fault", removed: "statements removed",
+  start: "from", end: "to", windows: "hours of data", threshold: "alert line",
+};
 
 const TOOL_TEXT: Record<string, string> = {
   check_parts_stock: "Checked parts stock",
@@ -74,8 +93,8 @@ export function toolSummary(call: ToolCall): { asked: string; got: string } {
       const h = asNum(a.hours);
       const hours = asNum(r?.hours);
       return {
-        asked: h === null ? "" : `At least ${h} h`,
-        got: r?.slot_id ? `Window of ${hours ?? "?"} h found` : String(r?.message ?? "No window found"),
+        asked: h === null ? "" : `At least ${h} hours`,
+        got: r?.slot_id ? `Found a ${hours ?? "?"}-hour window` : String(r?.message ?? "No window found"),
       };
     }
     case "estimate_cost": {

@@ -1,9 +1,9 @@
 """Alembic migration environment. The database URL comes from app settings."""
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import text
 
+from alembic import context
 from app import models  # noqa: F401  (registers tables on Base.metadata)
 from app.config import get_settings
 from app.db import Base, get_engine

@@ -13,7 +13,7 @@ import { usePlant } from "../state/plant";
 
 type Filter = "pending" | "approved" | "rejected" | "all";
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: "pending", label: "Pending" }, { id: "approved", label: "Approved" }, { id: "rejected", label: "Rejected" }, { id: "all", label: "All" },
+  { id: "pending", label: "Waiting" }, { id: "approved", label: "Approved" }, { id: "rejected", label: "Rejected" }, { id: "all", label: "All" },
 ];
 const MATCH: Record<Filter, (w: WorkOrder) => boolean> = {
   pending: (w) => w.status === "pending_approval", approved: (w) => w.status === "approved", rejected: (w) => w.status === "rejected", all: () => true,
@@ -37,7 +37,7 @@ export default function WorkOrders() {
 
   return (
     <>
-      <PageHeader title="Work orders" subtitle="Drafts made by the planner. Nothing is booked until a supervisor approves." />
+      <PageHeader title="Work orders" subtitle="Repair jobs drafted by the planning assistant. Nothing is booked until a supervisor approves." />
       {res.error && !res.data ? <ErrorState error={res.error} onRetry={res.reload} />
         : res.loading ? <div className="master-detail"><SkeletonBlock height={420} label="Loading work orders" /><SkeletonBlock height={420} label="Loading detail" /></div>
         : all.length === 0 ? (
@@ -52,14 +52,14 @@ export default function WorkOrders() {
                   </button>
                 ))}
               </div>
-              {list.length === 0 ? <EmptyState title={`No ${filter} work orders`}>Choose another filter.</EmptyState> : (
+              {list.length === 0 ? <EmptyState title={filter === "pending" ? "No work orders waiting" : `No ${filter} work orders`}>Choose another filter.</EmptyState> : (
                 <ul className="wo-list">
                   {list.map((w) => (
                     <li key={w.id}>
                       <Link to={{ pathname: `/work-orders/${w.id}`, search: params.toString() }} className={`wo-item ${selected?.id === w.id ? "is-selected" : ""}`} aria-current={selected?.id === w.id ? "true" : undefined}>
                         <span className="wo-item-top"><span className="wo-item-title">{w.title}</span></span>
                         <span className="wo-item-mid"><WorkOrderChip status={w.status} /><span className="num">{inr(w.cost_inr)}</span></span>
-                        <span className="wo-item-meta">Alert {w.alert_id} · {slugTitle(w.plan.failure_mode ?? "unknown")} · by {w.created_by}</span>
+                        <span className="wo-item-meta">Alert {w.alert_id} · {slugTitle(w.plan.failure_mode ?? "unknown")} · drafted by {w.created_by}</span>
                       </Link>
                     </li>
                   ))}

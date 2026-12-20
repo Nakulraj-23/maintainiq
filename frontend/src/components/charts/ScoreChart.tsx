@@ -25,7 +25,7 @@ export const ScoreChart = memo(function ScoreChart({ points, threshold, alerts, 
 
   return (
     <div className="chart" style={{ height }} role="img"
-      aria-label={`Line chart of the hourly anomaly score over the last 7 days. The alarm level is ${threshold.toFixed(1)}. ${spans.length} alert periods are shaded.`}>
+      aria-label={`Line chart of the hourly unusual-behaviour score over the last 7 days. The alert line is ${threshold.toFixed(1)}. ${spans.length} alert periods are shaded.`}>
       <ResponsiveContainer width="100%" height={height}>
         <ComposedChart data={rows} margin={{ top: 12, right: 16, bottom: 4, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid stroke="var(--line-2)" vertical={false} />
@@ -43,8 +43,8 @@ export const ScoreChart = memo(function ScoreChart({ points, threshold, alerts, 
               if (!active || !r) return null;
               return (
                 <ChartTip title={fmtDateTime(r.t)} rows={[
-                  { label: "Anomaly score", value: r.score.toFixed(2), swatch: r.score >= threshold ? "alarm" : "line" },
-                  { label: "Alarm level", value: threshold.toFixed(2), swatch: "muted" },
+                  { label: "Unusual-behaviour score", value: r.score.toFixed(2), swatch: r.score >= threshold ? "alarm" : "line" },
+                  { label: "Alert line", value: threshold.toFixed(2), swatch: "muted" },
                 ]} />
               );
             }} />

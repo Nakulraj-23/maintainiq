@@ -6,6 +6,7 @@ import { plural, seconds, slugTitle } from "../lib/format";
 import { CHECK_TEXT, GROUP_TEXT, VERDICT_TEXT } from "../lib/words";
 import { Button } from "./Button";
 import { Chip } from "./Chip";
+import { Info, Term } from "./Info";
 import { Citation } from "./Citation";
 import { Panel } from "./Panel";
 
@@ -28,12 +29,12 @@ const GROUPS = ["findings", "checks", "actions"] as const;
 export function DiagnosisPanel({ alert, diagnosis, busy, error, onDiagnose }: Props) {
   const signals: Record<string, Signal> = Object.fromEntries(alert.evidence.signals.map((s) => [s.feature, s]));
   return (
-    <Panel title="Diagnosis" subtitle={diagnosis ? undefined : "An AI model reads the evidence and the failure-mode library. Every statement it makes is checked before you see it."}
+    <Panel title="Diagnosis" subtitle={diagnosis ? undefined : <>An AI reads the sensor evidence and our library of known faults. A <Term plain="fact check" term="evidence gate" /> then checks every statement it makes before you see it.</>}
       labelledBy="diag-title">
       {!diagnosis ? (
         <div className="diag-empty">
           <ul className="plain-list">
-            <li>The model can only cite sensor evidence and library passages from this alert.</li>
+            <li>The AI can only point to sensor readings and library passages that belong to this alert.</li>
             <li>Statements without proof are removed and listed, so you can see what was dropped.</li>
           </ul>
           {error && (
@@ -62,8 +63,8 @@ function DiagnosisBody({ d, signals }: { d: Diagnosis; signals: Record<string, S
       <div className={`banner ${b.cls}`}>
         <b.Icon size={20} strokeWidth={1.75} aria-hidden="true" />
         <div>
-          <p className="banner-title">{mode ?? "No diagnosis"}<span className="banner-verdict">{VERDICT_TEXT[d.verdict]}</span></p>
-          <p className="banner-sub">{gated.counts.kept} of {gated.counts.total} statements kept. {gated.reason}</p>
+          <p className="banner-title">{mode ?? "No fault named"}<span className="banner-verdict">{VERDICT_TEXT[d.verdict]}</span></p>
+          <p className="banner-sub">{gated.counts.kept} of {gated.counts.total} statements kept after the fact check. {gated.reason}</p>
         </div>
       </div>
 
@@ -87,20 +88,21 @@ function DiagnosisBody({ d, signals }: { d: Diagnosis; signals: Record<string, S
         );
       })}
 
-      <section className="removed" aria-label="Removed by the evidence gate">
+      <section className="removed" aria-label="Removed by the fact check">
         <button className="removed-toggle" aria-expanded={showRemoved} onClick={() => setShowRemoved((s) => !s)}>
-          <span>Removed by the evidence gate</span>
+          <span>Removed by the <Term plain="fact check" term="evidence gate" /></span>
           <Chip tone={removedOpen ? "watch" : "neutral"}>{removedOpen ? plural(gated.removed.length, "statement") : "None"}</Chip>
         </button>
         {showRemoved && (gated.removed.length === 0 ? (
-          <p className="removed-empty">Nothing was removed. Every statement the model made had evidence behind it.</p>
+          <p className="removed-empty">Nothing was removed. Every statement the AI made had evidence behind it.</p>
         ) : (
           <ul className="stmts">{gated.removed.map((r, i) => <RemovedItem key={i} r={r} />)}</ul>
         ))}
       </section>
 
       <p className="diag-meta">
-        {d.provider} · {d.model} · {seconds(d.latency_ms)} · {plural(d.retrieved.candidates.length, "note")}, {plural(d.retrieved.passage_ids.length, "passage")} considered
+        Written by {d.provider === "offline" ? "built-in rules (no AI service)" : `${slugTitle(d.provider)} (${d.model.split("/").pop()})`} · answer time {seconds(d.latency_ms)} · looked through {plural(d.retrieved.candidates.length, "fault note")} and {plural(d.retrieved.passage_ids.length, "passage")}
+        <Info label="the answer time" align="end">How long the AI took to write the diagnosis. Built-in rules answer almost instantly.</Info>
       </p>
     </div>
   );

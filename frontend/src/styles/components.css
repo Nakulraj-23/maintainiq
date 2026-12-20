@@ -195,3 +195,14 @@
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 .axis-title { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: var(--s2); }
 .spark { width: 100%; }
+
+/* ---------- plain-language helpers ---------- */
+.term { font-weight: 400; color: var(--ink-3); }
+.banner .term, .nav-label .term { color: inherit; opacity: 0.7; }
+.info { position: relative; display: inline-flex; vertical-align: middle; margin-left: 4px; }
+.info-btn { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 999px; background: none; color: var(--ink-3); }
+.info-btn:hover, .info-btn:focus-visible { color: var(--action); }
+.info-bubble { position: absolute; top: calc(100% + 6px); left: -8px; z-index: 40; width: max-content; max-width: 280px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 400; line-height: 1.45; padding: 8px 10px; border-radius: var(--r-ctl); opacity: 0; pointer-events: none; transition: opacity 0.12s; box-shadow: var(--shadow-pop); text-align: left; white-space: normal; }
+.info-end .info-bubble { left: auto; right: -8px; }
+.info:hover .info-bubble, .info:focus-within .info-bubble { opacity: 1; }
+.helper { font-size: 12px; color: var(--ink-2); line-height: 1.4; }

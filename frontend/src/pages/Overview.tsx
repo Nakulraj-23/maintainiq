@@ -8,6 +8,7 @@ import { BandChart } from "../components/charts/BandChart";
 import { bandSeries } from "../components/charts/series";
 import { ScoreChart } from "../components/charts/ScoreChart";
 import { Chip } from "../components/Chip";
+import { Info } from "../components/Info";
 import { Drawer } from "../components/Drawer";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
@@ -25,7 +26,7 @@ type Health = "normal" | "watch" | "alarm";
 function healthOf(score: number, threshold: number): Health {
   return score >= threshold ? "alarm" : score >= 0.7 * threshold ? "watch" : "normal";
 }
-const HEALTH_TEXT: Record<Health, string> = { normal: "Normal", watch: "Watch", alarm: "Alarm" };
+const HEALTH_TEXT: Record<Health, string> = { normal: "Normal", watch: "Keep an eye on it", alarm: "Needs attention" };
 const HEALTH_TONE = { normal: "ok", watch: "watch", alarm: "alarm" } as const;
 
 export default function Overview() {
@@ -42,32 +43,34 @@ export default function Overview() {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle="Air production unit, as of the plant time above. Shaded areas show what is normal for the hour of day." />
+      <PageHeader title="Overview" subtitle="One air compressor on a metro train, as of the simulated time above. Grey bands show what is normal for that time of day." />
       {features.error && !f ? (
         <ErrorState error={features.error} onRetry={features.reload} title="Could not load the readings" />
       ) : features.loading || !status ? (
         <OverviewSkeleton />
       ) : !hasData ? (
         <Panel>
-          <EmptyState title="No readings have been scored yet"
+          <EmptyState title="Nothing has been checked yet"
             action={<Button variant="primary" loading={stepping === "hours"} icon={<FastForward size={16} strokeWidth={1.75} aria-hidden="true" />} onClick={() => void stepBy(24)}>Move forward 1 day</Button>}>
-            Move plant time forward and the watcher will score each hour against what is normal for it.
+            Move simulated time forward and the detector will check each hour against what is normal for it.
           </EmptyState>
         </Panel>
       ) : (
         <div className="stack">
           <HealthStrip status={status} f={f} alerts={alerts} />
-          <Panel title="Signals" subtitle="Last 48 hours, one point per hour. Select a signal for the last 7 days." labelledBy="signals-title">
+          <Panel title="Sensor readings" subtitle="Average for each hour over the last 48 hours. The grey band is what is normal for that time of day. Select a reading to see 7 days." labelledBy="signals-title">
             <div className="tiles">
               {KEY_ORDER.map((k) => <SignalTile key={k} featureKey={k} points={f.points} z={f.latest?.z[k]} onOpen={onOpen} />)}
             </div>
+            <p className="helper tiles-note">Good looks like: the value sits inside its normal range. Amber means outside normal; red means far outside normal. Pressure is in bar, a unit of air pressure (1 bar ≈ atmospheric pressure).</p>
           </Panel>
           <div className="split-23">
-            <Panel title="Anomaly score, last 7 days" subtitle="How far the two most unusual signals are from normal. Red areas are alerts." labelledBy="score-title">
+            <Panel title="Unusual-behaviour score, last 7 days" subtitle="0 means normal. Above the red dashed alert line means unusual enough to raise an alert. Red shading marks alerts."
+              actions={<Info label="the unusual-behaviour score" align="end">Each hour, the detector measures how far its two most unusual readings are from normal for that time of day. A higher score means the compressor is behaving less like itself.</Info>} labelledBy="score-title">
               <ScoreChart points={f.points} threshold={f.threshold ?? 1} alerts={alerts} />
               <div className="legend">
-                <span className="legend-item"><span className="swatch swatch-line" aria-hidden="true" />Anomaly score, per hour</span>
-                <span className="legend-item"><span className="swatch swatch-dash" aria-hidden="true" />Alarm level {(f.threshold ?? 0).toFixed(1)}</span>
+                <span className="legend-item"><span className="swatch swatch-line" aria-hidden="true" />Unusual-behaviour score, per hour</span>
+                <span className="legend-item"><span className="swatch swatch-dash" aria-hidden="true" />Alert line {(f.threshold ?? 0).toFixed(1)}</span>
                 <span className="legend-item"><span className="swatch swatch-span" aria-hidden="true" />Alert period</span>
               </div>
             </Panel>
@@ -76,7 +79,7 @@ export default function Overview() {
         </div>
       )}
       <Drawer open={openKey !== null} onClose={onClose} returnFocusTo={opener.current}
-        title={openKey ? SIGNALS[openKey].title : ""} subtitle={openKey ? `${SIGNALS[openKey].rest}. Last 7 days, one point per hour.` : undefined}>
+        title={openKey ? SIGNALS[openKey].title : ""} subtitle={openKey ? `${SIGNALS[openKey].meaning} ${SIGNALS[openKey].bad}` : undefined}>
         {openKey && f && <SignalDrawer featureKey={openKey} f={f} />}
       </Drawer>
     </>
@@ -91,44 +94,46 @@ function HealthStrip({ status, f, alerts }: { status: Status; f: FeaturesRespons
   const open = alerts.filter((a) => a.status !== "closed").length;
   const last = status.last_diagnosis;
   return (
-    <section className="health" aria-label="Asset health">
+    <section className="health" aria-label="Compressor health">
       <div className="health-cell health-main">
-        <span className="health-label">Asset status</span>
+        <span className="health-label">Compressor status
+          <Info label="the compressor status">Normal: the score is well below the alert line. Keep an eye on it: the score is above 70% of the alert line. Needs attention: the score is above the alert line.</Info></span>
         <span className="health-status"><Chip tone={HEALTH_TONE[health]} dot>{HEALTH_TEXT[health]}</Chip></span>
-        <span className="health-note">{f.latest ? `Latest full hour: ${fmtDateTime(toMs(f.latest.t))}` : ""}</span>
+        <span className="health-note">{f.latest ? `Based on the hour from ${fmtDateTime(toMs(f.latest.t))}` : ""}</span>
       </div>
       <div className="health-cell health-score">
-        <span className="health-label">Anomaly score</span>
+        <span className="health-label">Unusual-behaviour score</span>
         <span className="health-score-line">
           <span className="kpi">{score.toFixed(2)}</span>
-          <span className="health-note">alarm at {threshold.toFixed(2)}</span>
+          <span className="health-note">alert line at {threshold.toFixed(2)}</span>
         </span>
-        <div className="meter" role="img" aria-label={`Anomaly score ${score.toFixed(2)} against an alarm level of ${threshold.toFixed(2)}`}>
+        <div className="meter" role="img" aria-label={`Unusual-behaviour score ${score.toFixed(2)} against an alert line of ${threshold.toFixed(2)}`}>
           <span className={`meter-fill meter-${health}`} style={{ width: `${Math.min(100, (score / max) * 100)}%` }} />
           <span className="meter-mark" style={{ left: `${(threshold / max) * 100}%` }} />
         </div>
+        <span className="health-note">0 means normal. Above the red line means unusual enough to raise an alert.</span>
       </div>
       <Link to="/alerts" className="health-cell health-link">
         <span className="health-label">Open alerts</span>
         <span className="kpi">{open}</span>
-        <span className="health-note">{open === 0 ? "Nothing needs attention" : "Not yet closed"}</span>
+        <span className="health-note">{open === 0 ? "Nothing needs attention" : "Alerts nobody has closed yet"}</span>
       </Link>
       <Link to="/work-orders?filter=pending" className="health-cell health-link">
         <span className="health-label">Waiting for approval</span>
         <span className="kpi">{status.pending_approvals}</span>
-        <span className="health-note">{plural(status.pending_approvals, "work order")}</span>
+        <span className="health-note">{plural(status.pending_approvals, "work order")} a supervisor must decide</span>
       </Link>
       <div className="health-cell">
-        <span className="health-label">Last diagnosis by</span>
+        <span className="health-label">Last diagnosis written by</span>
         <span className="health-provider">{last ? providerText(last.provider, last.model) : "None yet"}</span>
-        <span className="health-note">{last ? `Alert ${last.alert_id}` : "Diagnose an alert to see"}</span>
+        <span className="health-note">{last ? `For alert ${last.alert_id}` : "Diagnose an alert to see"}</span>
       </div>
     </section>
   );
 }
 
 function providerText(provider: string, model: string): string {
-  if (provider === "offline") return "Offline rules";
+  if (provider === "offline") return "Built-in rules";
   const name = provider.charAt(0).toUpperCase() + provider.slice(1);
   return `${name} · ${model.split("/").pop()}`;
 }
@@ -139,7 +144,7 @@ function AlertFeed({ alerts }: { alerts: AlertSummary[] }) {
     <Panel title="Alerts" labelledBy="feed-title" flush
       actions={alerts.length > 0 ? <Link to="/alerts" className="link-arrow">All alerts <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" /></Link> : undefined}>
       {recent.length === 0 ? (
-        <EmptyState title="No alerts yet">Alerts appear here when the score stays above the alarm level for two hours in a row. Use “Run to next alert” to find the next one.</EmptyState>
+        <EmptyState title="No alerts yet">Alerts appear here when the unusual-behaviour score stays above the alert line for two hours in a row. Use “Run to next alert” to find the next one.</EmptyState>
       ) : (
         <ul className="feed">
           {recent.map((a) => (
@@ -169,16 +174,17 @@ function SignalDrawer({ featureKey, f }: { featureKey: FeatureKey; f: FeaturesRe
     <div className="drawer-content">
       <p className="drawer-now">
         <span className="kpi">{fmtValue(spec, last?.features[featureKey] ?? null)}</span> <span className="tile-unit">{spec.unit}</span>
-        {band && <span className="muted"> · normal {fmtRange(spec, band[0], band[1])} {spec.unit} for this hour</span>}
+        {band && <span className="muted"> · normal for this time of day: {fmtRange(spec, band[0], band[1])} {spec.unit}</span>}
       </p>
-      <p className="axis-title">{spec.title} ({spec.unit})</p>
+      <p className="axis-title">{spec.title}, in {spec.unitWords}. Last 7 days, one point per hour.</p>
       <BandChart data={data} featureKey={featureKey} />
       <div className="legend">
         <span className="legend-item"><span className="swatch swatch-line" aria-hidden="true" />Hourly value</span>
-        <span className="legend-item"><span className="swatch swatch-band" aria-hidden="true" />Normal for the hour of day</span>
+        <span className="legend-item"><span className="swatch swatch-band" aria-hidden="true" />Normal for that time of day (grey band)</span>
         <span className="legend-item"><span className="swatch swatch-watch" aria-hidden="true" />Outside normal</span>
-        <span className="legend-item"><span className="swatch swatch-alarm" aria-hidden="true" />Far outside</span>
+        <span className="legend-item"><span className="swatch swatch-alarm" aria-hidden="true" />Far outside normal</span>
       </div>
+      <p className="helper">Good looks like: the line stays inside the grey band. Bad looks like: it leaves the band and turns amber or red.{spec.unit === "bar" ? " Bar is a unit of air pressure (1 bar ≈ atmospheric pressure)." : ""}</p>
     </div>
   );
 }
@@ -186,7 +192,7 @@ function SignalDrawer({ featureKey, f }: { featureKey: FeatureKey; f: FeaturesRe
 function OverviewSkeleton() {
   return (
     <div className="stack" aria-busy="true">
-      <SkeletonBlock height={92} label="Loading asset health" />
+      <SkeletonBlock height={108} label="Loading compressor health" />
       <Panel title="Signals"><div className="tiles">{KEY_ORDER.map((k) => <div key={k} className="tile tile-skel"><Skeleton w="50%" /><Skeleton w="40%" h={28} /><Skeleton w="70%" /><Skeleton h={52} /></div>)}</div></Panel>
       <div className="split-23"><SkeletonBlock height={340} label="Loading score chart" /><SkeletonBlock height={340} label="Loading alerts" /></div>
     </div>

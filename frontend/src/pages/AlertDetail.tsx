@@ -27,7 +27,7 @@ function steps(a: AlertDetailT): TrackerStep[] {
   const approved = wo?.status === "approved";
   const flags = [true, diagnosed, drafted, approved];
   const firstTodo = flags.findIndex((f) => !f);
-  const labels = ["Detected", "Diagnosed", "Work order drafted", wo?.status === "rejected" ? "Rejected" : "Approved"];
+  const labels = ["Problem spotted", "Cause suggested", "Work order drafted", wo?.status === "rejected" ? "Rejected" : "Approved"];
   return labels.map((label, i) => ({
     label, state: flags[i] ? "done" : i === firstTodo ? "current" : "todo",
     note: i === 0 ? fmtDateTime(toMs(a.start)) : undefined,
@@ -83,28 +83,28 @@ export default function AlertDetail() {
   }
 
   const abstain = diagnosis?.verdict === "abstain";
-  const hint = !diagnosis ? "Diagnose the alert first." : abstain ? "The diagnosis did not hold up, so a person has to investigate before planning work." : "";
+  const hint = !diagnosis ? "Diagnose the alert first." : abstain ? "There was not enough evidence, so a technician should inspect the compressor before any work is planned." : "";
 
   return (
     <>
-      <PageHeader back={<BackLink />} title={<>Alert {a.id} <span className="title-sub">· Air production unit</span></>}
-        subtitle={<>{fmtDateTime(toMs(a.start))} to {fmtDateTime(toMs(a.end))} · {fmtDuration(toMs(a.end) - toMs(a.start))} · peak score {a.peak_score.toFixed(2)}</>}
+      <PageHeader back={<BackLink />} title={<>Alert {a.id} <span className="title-sub">· Train air compressor</span></>}
+        subtitle={<>{fmtDateTime(toMs(a.start))} to {fmtDateTime(toMs(a.end))} · lasted {fmtDuration(toMs(a.end) - toMs(a.start))} · highest unusual-behaviour score {a.peak_score.toFixed(2)} (alert line {a.evidence.threshold.toFixed(2)})</>}
         actions={<AlertStatusChip status={a.status} />} />
       <Panel className="tracker-panel"><Tracker steps={steps(a)} /></Panel>
 
       <div className="split-75">
         <div className="stack">
-          <Panel title="What changed" subtitle="How far each signal moved from its normal value during the alert. The shaded middle is normal. Bars use a compressed scale; the number is the true distance." labelledBy="changed-title">
-            {a.evidence.signals.length === 0 ? <EmptyState title="No signal evidence recorded" /> : <ZBars signals={a.evidence.signals} />}
+          <Panel title="What changed" subtitle="How far each reading moved from its normal value during the alert. The shaded middle is the normal zone. Bars use a squeezed scale so a huge change does not hide a small one; the words under each bar give the real size." labelledBy="changed-title">
+            {a.evidence.signals.length === 0 ? <EmptyState title="No sensor evidence recorded" /> : <ZBars signals={a.evidence.signals} />}
           </Panel>
-          <Panel title="Sensor readings around the alert" subtitle="From 12 hours before to 12 hours after, never past plant time. The red band is the alert." labelledBy="sensors-title">
+          <Panel title="Sensor readings around the alert" subtitle="Raw sensor values from 12 hours before to 12 hours after the alert, never past simulated time. The red band marks the alert." labelledBy="sensors-title">
             {rows.length === 0 ? <EmptyState title="No readings in this period" /> : (
               <div className="sensors">
-                <SensorChart title="Reservoir pressure" unit="bar" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} digits={2}
-                  lines={[{ key: "Reservoirs", label: "Reservoir", style: "primary" }]} />
+                <SensorChart title="Air tank pressure" unit="bar" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} digits={2}
+                  lines={[{ key: "Reservoirs", label: "Air tank", style: "primary" }]} />
                 <SensorChart title="Oil temperature" unit="°C" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} digits={0}
                   lines={[{ key: "Oil_temperature", label: "Oil", style: "primary" }]} />
-                <SensorChart title="Motor current" unit="A" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} showXAxis digits={1}
+                <SensorChart title="Motor power draw" unit="amps" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} showXAxis digits={1}
                   lines={[{ key: "Motor_current", label: "Motor", style: "primary" }]} />
               </div>
             )}
@@ -117,12 +117,12 @@ export default function AlertDetail() {
             {wo ? (
               <div className="wo-card">
                 <div className="wo-card-top"><strong>{wo.title}</strong><WorkOrderChip status={wo.status} /></div>
-                <p className="muted">Work order {wo.id} · {inr(wo.cost_inr)} · drafted by {wo.created_by}</p>
+                <p className="muted">Work order {wo.id} · estimated cost {inr(wo.cost_inr)} · drafted by {wo.created_by}</p>
                 <Link className="btn btn-secondary btn-md" to={`/work-orders/${wo.id}`}><ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" />Open work order</Link>
               </div>
             ) : (
               <>
-                <p className="muted">The planner checks parts stock, finds a maintenance window and adds up the cost. A supervisor approves before anything happens.</p>
+                <p className="muted">The planning assistant checks parts stock, finds a time when the train is out of service and adds up the cost. A supervisor must approve before anything happens.</p>
                 {woError && <p className="inline-error" role="alert">{woError}</p>}
                 <Tooltip text={hint} active={!diagnosis || abstain}>
                   <Button variant="primary" disabled={!diagnosis || abstain} loading={woBusy} onClick={() => void draft()}

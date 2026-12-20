@@ -26,7 +26,7 @@ export function Sidebar({ collapsed, canToggle, onToggle, onClose }: Props) {
     { to: "/alerts", label: "Alerts", icon: <TriangleAlert />, badge: open, badgeLabel: "open" },
     { to: "/work-orders", label: "Work orders", icon: <ClipboardList />, badge: pending, badgeLabel: "waiting for approval" },
     { to: "/library", label: "Library", icon: <BookOpen /> },
-    { to: "/audit", label: "Audit log", icon: <ScrollText /> },
+    { to: "/audit", label: "Activity log", icon: <ScrollText /> },
     { to: "/system", label: "System", icon: <ServerCog /> },
   ];
 
