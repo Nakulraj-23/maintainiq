@@ -1,0 +1,31 @@
+{
+  "baseline_verdict": "supported",
+  "by_error": {
+    "no_reference": {
+      "injected": 7,
+      "caught": 7
+    },
+    "invented_reference": {
+      "injected": 7,
+      "caught": 7
+    },
+    "wrong_direction": {
+      "injected": 3,
+      "caught": 3
+    },
+    "invented_number": {
+      "injected": 7,
+      "caught": 7
+    },
+    "unsupported": {
+      "injected": 7,
+      "caught": 7
+    }
+  },
+  "injected": 31,
+  "caught": 31,
+  "catch_rate": 1.0,
+  "correct_statements_checked": 186,
+  "correct_wrongly_removed": 0,
+  "note": "Hand-built test case with synthetic errors; measures the gate's checks, not model quality."
+}

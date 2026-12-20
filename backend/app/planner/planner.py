@@ -71,7 +71,8 @@ def offline_plan_step(ctx: dict) -> dict:
     notes.append({"text": "Parts out of stock: " + ", ".join(short) if short else "All parts are in stock.",
                   "refs": ["tool:check_parts_stock"]})
     if slot.get("slot_id"):
-        notes.append({"text": f"Earliest free maintenance window starts {slot['start']}.",
+        when = datetime.fromisoformat(slot["start"]).strftime("%d %b %Y, %H:%M")
+        notes.append({"text": f"Earliest free maintenance window starts {when}.",
                       "refs": ["tool:find_downtime_slot"]})
     return {"final": {"title": f"Repair: {ctx['title']}", "parts": parts, "slot_id": slot.get("slot_id"),
                       "labour_hours": ctx["labour_hours"], "notes": notes}}

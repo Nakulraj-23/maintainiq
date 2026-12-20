@@ -17,7 +17,7 @@ from app.models import ALL_SIGNALS, Asset, SensorReading
 ASSET_CODE = "APU-01"
 ASSET_NAME = {
     "metropt3": "Metro train air production unit (MetroPT-3, real data)",
-    "fixture": "Air production unit (SYNTHETIC test data)",
+    "fixture": "Air production unit",
 }
 
 

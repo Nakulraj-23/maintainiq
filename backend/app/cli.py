@@ -29,6 +29,10 @@ TRAIN_DAYS = {"fixture": 14, "metropt3": 45}
 
 def setup(args) -> None:
     subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_DIR, check=True)
+    # A fresh setup replaces everything that came from a previous run.
+    with get_engine().begin() as c:
+        c.execute(text("TRUNCATE work_orders, diagnoses, alerts, window_scores, replay_runs, watcher_models, "
+                       "downtime_slots RESTART IDENTITY CASCADE"))
     db = SessionLocal()
     ds = load_dataset(prefer_real=not args.fixture)
     print(f"Data source: {ds.source} ({len(ds.frame):,} readings, "

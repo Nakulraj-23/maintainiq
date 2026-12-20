@@ -56,3 +56,23 @@ def test_verdicts():
     assert gate({"failure_mode": "air-leak", "findings": [good], "checks": [bad]}, A, {"air-leak"})["verdict"] == "partial"
     assert gate({"failure_mode": "air-leak", "findings": [bad]}, A, {"air-leak"})["verdict"] == "abstain"
     assert gate({"failure_mode": "made-up", "findings": [good]}, A, {"air-leak"})["verdict"] == "abstain"
+
+
+def test_more_less_direction():
+    r = check_claim("findings", "The compressor ran less of the time than normal.", ["signal:duty_cycle"], A)
+    assert r.check == "direction"
+
+
+def test_gate_stress_catches_all_injected_errors():
+    from app.evaluation import gate_stress
+    g = gate_stress()
+    assert g["caught"] == g["injected"] and g["correct_wrongly_removed"] == 0
+
+
+def test_irrelevant_passage_cannot_back_a_finding():
+    sig = dict(SIG, DV_pressure_mean={"feature": "DV_pressure_mean", "label": "Average air dryer discharge pressure",
+                                      "unit": "bar", "observed": 0.4, "normal": 0.1, "z": 6.0, "direction": "higher"})
+    a = Allowed(chunks=A.chunks, signals=sig)
+    r = check_claim("findings", "Average air dryer discharge pressure is higher than normal.",
+                    ["signal:DV_pressure_mean", "chunk:7"], a)
+    assert r.check == "relevance"

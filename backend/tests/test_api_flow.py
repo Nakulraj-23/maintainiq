@@ -59,6 +59,8 @@ def test_full_flow(client):
     assert client.get("/api/readings?hours=24", headers=planner).json()["points"]
     detail = client.get(f"/api/alerts/{alert_id}", headers=planner).json()
     assert detail["evidence"]["signals"] and detail["readings"]
+    # No reading after the replay's "now" may be shown (no peeking at the future).
+    assert max(p["t"] for p in detail["readings"]) <= r["cursor"]
 
     d = client.post(f"/api/alerts/{alert_id}/diagnose", headers=planner).json()
     assert d["verdict"] in ("supported", "partial") and d["gated"]["failure_mode"] == "air-leak"

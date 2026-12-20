@@ -154,7 +154,10 @@ def alert_detail(alert_id: int, db: Session = Depends(get_db), user: User = Depe
     ws = db.scalars(select(WorkOrder).where(WorkOrder.alert_id == a.id).order_by(WorkOrder.id.desc())).all()
     # Readings around the alert, for the evidence chart.
     pad = pd.Timedelta(hours=12)
-    df = readings_frame(db, a.asset_id, a.start_ts - pad, a.end_ts + pad)
+    run = current_run(db, a.asset_id)
+    # Never show readings beyond the replay's "now": that would leak the future.
+    end = min(a.end_ts + pad, run.cursor_ts) if run else a.end_ts + pad
+    df = readings_frame(db, a.asset_id, a.start_ts - pad, end)
     pts = []
     if not df.empty:
         agg = df[CHART_SIGNALS].resample("10min").mean().dropna(how="all").round(3)

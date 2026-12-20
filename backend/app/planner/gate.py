@@ -16,6 +16,8 @@ Checks, in order (the first failure decides the reason):
                    (within 5%), so no invented figures
   5. support       the claim shares enough content words with the cited
                    passages and signal labels (lexical entailment check)
+  6. relevance     a cited library passage must itself describe the claim, so a
+                   reading cannot be tied to a failure mode just by citing it
 
 Claims that fail are removed and shown separately with the reason. The final
 verdict: "supported" (everything kept), "partial" (core diagnosis kept, some
@@ -27,7 +29,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from app.knowledge.embed import tokens
+from app.knowledge.embed import TOKEN, tokens
 
 UP = {"higher", "high", "rise", "rises", "rising", "risen", "increase", "increases", "increased",
       "increasing", "more", "faster", "longer", "above", "elevated", "climbs", "climbing", "up"}
@@ -35,8 +37,10 @@ DOWN = {"lower", "low", "fall", "falls", "falling", "drop", "drops", "dropped", 
         "decreases", "decreased", "decreasing", "less", "slower", "shorter", "below", "reduced", "down"}
 NUM = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?")
 MIN_SUPPORT = 0.5  # share of the claim's content words found in its cited evidence
+MIN_RELEVANCE = 0.34  # share of them found in the cited library passage alone
 GENERIC = {"compressor", "air", "normal", "system", "unit", "time", "alert", "window", "value",
-           "suggests", "indicates", "consistent", "likely", "points", "shows", "observed"}
+           "suggests", "indicates", "consistent", "likely", "points", "shows", "observed",
+           "vs", "per", "hour", "hours", "about", "around", "approximately", "roughly", "because", "which"}
 
 
 @dataclass
@@ -117,17 +121,19 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
         if not ok:
             return res(False, "ref_exists", f"Cited '{k}:{v}', which was not part of this alert's evidence.")
 
-    words = set(tokens(text))
+    # Direction: the first up/down word in the claim, ignoring words that are
+    # part of the signal's own name ("Pressure fall rate" is a name, not a fall).
     for k, v in parsed:
         if k != "signal":
             continue
-        d = allowed.signals[v]["direction"]
-        # Ignore direction words that are part of the signal's own name ("Pressure fall rate").
-        words_d = words - set(tokens(allowed.signals[v]["label"]))
-        if d == "higher" and words_d & DOWN and not words_d & UP:
-            return res(False, "direction", f"Says {allowed.signals[v]['label'].lower()} went down; it went up.")
-        if d == "lower" and words_d & UP and not words_d & DOWN:
-            return res(False, "direction", f"Says {allowed.signals[v]['label'].lower()} went up; it went down.")
+        e = allowed.signals[v]
+        name = {stem(w) for w in tokens(e["label"])}
+        # Raw words here: the search tokenizer drops "more"/"less" as stop words.
+        said = next((("higher" if w in UP else "lower") for w in TOKEN.findall(text.lower())
+                     if stem(w) not in name and (w in UP or w in DOWN)), None)
+        if said and said != e["direction"]:
+            return res(False, "direction", f"Says {e['label'].lower()} went {'up' if said == 'higher' else 'down'}; "
+                                           f"it went {'up' if e['direction'] == 'higher' else 'down'}.")
 
     ev_nums = _evidence_numbers(allowed, parsed)
     for n in _numbers(text):
@@ -143,6 +149,15 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
     if support < MIN_SUPPORT:
         return res(False, "support", f"Only {support:.0%} of the claim's key words appear in the cited evidence.",
                    support)
+    # A cited passage must itself be about the claim. Otherwise a sensor reading
+    # could be "linked" to any failure mode just by citing its document.
+    chunk_refs = [(k, v) for k, v in parsed if k == "chunk"]
+    if chunk_refs:
+        chunk_words = {stem(w) for w in tokens(_evidence_text(allowed, chunk_refs))}
+        relevance = sum(1 for w in content if stem(w) in chunk_words) / len(content)
+        if relevance < MIN_RELEVANCE:
+            return res(False, "relevance", f"The cited passage does not describe this ({relevance:.0%} overlap).",
+                       relevance)
     return res(True, "passed", "Every check passed.", support)
 
 

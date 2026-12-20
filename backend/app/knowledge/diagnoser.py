@@ -84,7 +84,7 @@ def offline_diagnose(ctx: dict) -> dict:
     findings = []
     for e in [s for s in ctx["signals"] if s.get("key")][:3]:
         text = (f"{e['label']} is {e['direction']} than normal "
-                f"({e['observed']:g} vs {e['normal']:g} {e['unit']}).")
+                f"({e['observed']:.3g} vs {e['normal']:.3g} {e['unit']}).")
         refs = [f"signal:{e['feature']}"] + ([f"chunk:{sym['id']}"] if sym else [])
         findings.append({"text": text, "refs": refs})
     out = {"failure_mode": slug, "findings": findings, "checks": [], "actions": []}
