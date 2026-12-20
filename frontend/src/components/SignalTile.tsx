@@ -1,6 +1,6 @@
 import { memo, useMemo } from "react";
 import type { FeaturePoint, FeatureKey } from "../api/types";
-import { fmtValue, severityOfZ, SIGNALS } from "../lib/signals";
+import { fmtRange, fmtValue, severityOfZ, SIGNALS } from "../lib/signals";
 import { Sparkline } from "./charts/Sparkline";
 import { bandSeries } from "./charts/series";
 
@@ -16,22 +16,21 @@ export const SignalTile = memo(function SignalTile({ featureKey, points, z, onOp
   const last = points[points.length - 1];
   const value = last ? last.features[featureKey] : null;
   const band = last?.band[featureKey];
-  const k = spec.scale;
-  const range = band ? `normal ${(band[0] * k).toFixed(spec.digits)} to ${(band[1] * k).toFixed(spec.digits)} ${spec.unit}` : "normal range not available";
+  const range = band ? `normal ${fmtRange(spec, band[0], band[1])} ${spec.unit}` : "normal range not available";
   const state = sev === "alarm" ? "far outside its normal range" : sev === "watch" ? "outside its normal range" : "within its normal range";
 
   return (
-    <button className={`tile tile-${sev}`} onClick={(e) => onOpen(featureKey, e.currentTarget)}
-      aria-label={`${spec.title}: ${fmtValue(spec, value)} ${spec.unit}, ${value === null ? "no reading this hour" : state}, ${range}. Open 7 day chart`}>
+    <button className={`tile tile-${sev}`} onClick={(e) => onOpen(featureKey, e.currentTarget)}>
       <span className="tile-top">
         <span className="tile-label">{spec.title}</span>
         {sev !== "ok" && <span className={`tile-flag tile-flag-${sev}`}>{sev === "alarm" ? "Alarm" : "Watch"}</span>}
       </span>
       <span className="tile-value">
         <span className="tile-num">{fmtValue(spec, value)}</span>
-        <span className="tile-unit">{value === null ? "" : spec.unit}</span>
+        <span className={`tile-unit ${spec.unit === "%" ? "tile-unit-tight" : ""}`}>{value === null ? "" : spec.unit}</span>
       </span>
       <span className="tile-range">{value === null ? "No resting period this hour" : range}</span>
+      <span className="sr-only">{value === null ? "No reading this hour." : `Currently ${state}.`} Opens the 7 day chart.</span>
       <Sparkline data={recent} />
     </button>
   );

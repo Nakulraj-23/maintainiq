@@ -16,7 +16,7 @@ import { EmptyState, ErrorState, Skeleton, SkeletonBlock } from "../components/S
 import { AlertStatusChip } from "../components/StatusChips";
 import { useResource } from "../hooks/useResource";
 import { plural } from "../lib/format";
-import { KEY_ORDER, shortLabel, SIGNALS, fmtValue } from "../lib/signals";
+import { KEY_ORDER, shortLabel, SIGNALS, fmtValue, fmtRange } from "../lib/signals";
 import { fmtDateTime, fmtDuration, toMs } from "../lib/time";
 import { usePlant } from "../state/plant";
 
@@ -65,6 +65,11 @@ export default function Overview() {
           <div className="split-23">
             <Panel title="Anomaly score, last 7 days" subtitle="How far the two most unusual signals are from normal. Red areas are alerts." labelledBy="score-title">
               <ScoreChart points={f.points} threshold={f.threshold ?? 1} alerts={alerts} />
+              <div className="legend">
+                <span className="legend-item"><span className="swatch swatch-line" aria-hidden="true" />Anomaly score, per hour</span>
+                <span className="legend-item"><span className="swatch swatch-dash" aria-hidden="true" />Alarm level {(f.threshold ?? 0).toFixed(1)}</span>
+                <span className="legend-item"><span className="swatch swatch-span" aria-hidden="true" />Alert period</span>
+              </div>
             </Panel>
             <AlertFeed alerts={alerts} />
           </div>
@@ -164,7 +169,7 @@ function SignalDrawer({ featureKey, f }: { featureKey: FeatureKey; f: FeaturesRe
     <div className="drawer-content">
       <p className="drawer-now">
         <span className="kpi">{fmtValue(spec, last?.features[featureKey] ?? null)}</span> <span className="tile-unit">{spec.unit}</span>
-        {band && <span className="muted"> · normal {(band[0] * spec.scale).toFixed(spec.digits)} to {(band[1] * spec.scale).toFixed(spec.digits)} for this hour</span>}
+        {band && <span className="muted"> · normal {fmtRange(spec, band[0], band[1])} {spec.unit} for this hour</span>}
       </p>
       <p className="axis-title">{spec.title} ({spec.unit})</p>
       <BandChart data={data} featureKey={featureKey} />

@@ -35,7 +35,7 @@ export function Drawer({ open, onClose, title, subtitle, children, returnFocusTo
     <div className="drawer-layer">
       <div className="drawer-scrim" onClick={onClose} aria-hidden="true" />
       <div className="drawer" role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <header className="drawer-head">
+        <div className="drawer-head">
           <div>
             <h2 className="panel-title">{title}</h2>
             {subtitle && <p className="panel-sub">{subtitle}</p>}
@@ -43,7 +43,7 @@ export function Drawer({ open, onClose, title, subtitle, children, returnFocusTo
           <button className="icon-btn drawer-close" aria-label="Close" onClick={onClose}>
             <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
-        </header>
+        </div>
         <div className="drawer-body">{children}</div>
       </div>
     </div>,

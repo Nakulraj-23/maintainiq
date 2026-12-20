@@ -3,7 +3,6 @@ import { ApiError } from "../api/client";
 import { api } from "../api/endpoints";
 import type { AlertSummary, Status } from "../api/types";
 import { useResource } from "../hooks/useResource";
-import { plural } from "../lib/format";
 import { useToast } from "./toast";
 
 interface PlantValue {
@@ -35,8 +34,8 @@ export function PlantProvider({ children }: { children: ReactNode }) {
     try {
       const res = await call();
       if (res.alerts.length > 0) {
-        const ids = res.alerts.map((a) => a.id).join(", ");
-        toast.push(`${plural(res.alerts.length, "alert")} opened or updated: ${ids}.`, "alarm");
+        const ids = res.alerts.map((a) => a.id);
+        toast.push(ids.length === 1 ? `Alert ${ids[0]} raised or extended.` : `Alerts ${ids.join(", ")} raised or extended.`, "alarm");
       } else if (kind === "alert") {
         toast.push("No new alert before the end of the recording.", "info");
       }

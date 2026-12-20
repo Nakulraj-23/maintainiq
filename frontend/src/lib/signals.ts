@@ -56,6 +56,13 @@ export function fmtValue(spec: SignalSpec, v: number | null): string {
   return (v * spec.scale).toFixed(spec.digits);
 }
 
+/** "9 to 52 %" without collapsing to "2 to 2": adds a digit when both ends round to the same number. */
+export function fmtRange(spec: SignalSpec, lo: number, hi: number): string {
+  let d = spec.digits;
+  while (d < spec.digits + 2 && (lo * spec.scale).toFixed(d) === (hi * spec.scale).toFixed(d)) d++;
+  return `${(lo * spec.scale).toFixed(d)} to ${(hi * spec.scale).toFixed(d)}`;
+}
+
 export type Severity = "ok" | "watch" | "alarm";
 /** Colour only for abnormal values: |z| of 2 is watch, 4 is alarm. */
 export function severityOfZ(z: number | null | undefined): Severity {

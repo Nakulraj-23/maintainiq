@@ -68,8 +68,8 @@ export default function WorkOrders() {
             </aside>
             <div className="detail">
               <button className="back-link detail-back" onClick={() => navigate({ pathname: "/work-orders", search: params.toString() })}><ArrowLeft size={14} strokeWidth={1.75} aria-hidden="true" />All work orders</button>
-              {selected ? <WorkOrderDetail key={selected.id} wo={selected} onChanged={refresh} />
-                : <div className="panel"><EmptyState title="Work order not found">It may have been removed. Pick one from the list.</EmptyState></div>}
+              {selected ? <WorkOrderDetail key={selected.id} wo={selected} onChanged={() => { refresh(); navigate({ pathname: `/work-orders/${selected.id}`, search: params.toString() }, { replace: true }); }} />
+                : <div className="panel"><EmptyState title={selectedId === null ? "No work orders to show" : "Work order not found"}>{selectedId === null ? "Choose another filter to see the rest." : "It may have been removed. Pick one from the list."}</EmptyState></div>}
             </div>
           </div>
         )}

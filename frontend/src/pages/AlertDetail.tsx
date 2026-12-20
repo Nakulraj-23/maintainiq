@@ -94,14 +94,14 @@ export default function AlertDetail() {
 
       <div className="split-75">
         <div className="stack">
-          <Panel title="What changed" subtitle="How far each signal moved from its normal value during the alert. The shaded middle is normal." labelledBy="changed-title">
+          <Panel title="What changed" subtitle="How far each signal moved from its normal value during the alert. The shaded middle is normal. Bars use a compressed scale; the number is the true distance." labelledBy="changed-title">
             {a.evidence.signals.length === 0 ? <EmptyState title="No signal evidence recorded" /> : <ZBars signals={a.evidence.signals} />}
           </Panel>
           <Panel title="Sensor readings around the alert" subtitle="From 12 hours before to 12 hours after, never past plant time. The red band is the alert." labelledBy="sensors-title">
             {rows.length === 0 ? <EmptyState title="No readings in this period" /> : (
               <div className="sensors">
-                <SensorChart title="Pressure" unit="bar" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} digits={1}
-                  lines={[{ key: "Reservoirs", label: "Reservoir", style: "primary" }, { key: "TP2", label: "Outlet (TP2)", style: "secondary" }]} />
+                <SensorChart title="Reservoir pressure" unit="bar" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} digits={2}
+                  lines={[{ key: "Reservoirs", label: "Reservoir", style: "primary" }]} />
                 <SensorChart title="Oil temperature" unit="°C" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} digits={0}
                   lines={[{ key: "Oil_temperature", label: "Oil", style: "primary" }]} />
                 <SensorChart title="Motor current" unit="A" rows={rows} xDomain={xDomain} alert={[toMs(a.start), toMs(a.end)]} showXAxis digits={1}

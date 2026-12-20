@@ -28,6 +28,7 @@ export default function Audit() {
   const res = useResource(() => api.audit(500), [tick]);
   const [group, setGroup] = useState<string>("All");
   const [actor, setActor] = useState("all");
+  const [shown, setShown] = useState(50);
   const data = res.data ?? [];
   const actors = useMemo(() => [...new Set(data.map((e) => e.actor))].sort(), [data]);
   const rows = useMemo(() => data.filter((e) => (group === "All" || auditGroup(e.action) === group) && (actor === "all" || e.actor === actor)), [data, group, actor]);
@@ -52,7 +53,13 @@ export default function Audit() {
         {res.error && !res.data ? <div className="pad"><ErrorState error={res.error} onRetry={res.reload} /></div>
           : res.loading ? <div className="pad"><SkeletonBlock height={300} label="Loading audit log" /></div>
           : rows.length === 0 ? <EmptyState title="No entries match">Clear a filter to see more of the log.</EmptyState>
-          : <DataTable columns={COLUMNS} rows={rows} rowKey={(e) => e.id} caption="Audit log, newest first" />}
+          : <>
+            <DataTable columns={COLUMNS} rows={rows.slice(0, shown)} rowKey={(e) => e.id} caption="Audit log, newest first" />
+            <div className="table-foot">
+              <span className="muted">Showing {Math.min(shown, rows.length)} of {rows.length} entries</span>
+              {rows.length > shown && <button className="btn btn-secondary btn-sm" onClick={() => setShown((n) => n + 50)}>Show 50 more</button>}
+            </div>
+          </>}
       </Panel>
     </>
   );

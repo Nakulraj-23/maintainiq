@@ -19,7 +19,7 @@ export const SensorChart = memo(function SensorChart({ title, unit, rows, lines,
     const d = paddedDomain(vals, 0.08);
     const spanH = (xDomain[1] - xDomain[0]) / 3_600_000;
     const step = spanH > 96 ? 24 : spanH > 48 ? 12 : spanH > 24 ? 6 : 3;
-    return { domain: d, ticks: niceTicks(d, 3), xTicks: hourTicks(xDomain[0], xDomain[1], step), long: step >= 24 };
+    return { domain: d, ticks: niceTicks(d, 4), xTicks: hourTicks(xDomain[0], xDomain[1], step), long: step >= 24 };
   }, [rows, lines, xDomain]);
   const h = showXAxis ? height + 24 : height;
 
@@ -34,7 +34,7 @@ export const SensorChart = memo(function SensorChart({ title, unit, rows, lines,
           ))}
         </span>
       </figcaption>
-      <div className="chart" style={{ height: h }}>
+      <div className="chart" style={{ height: h }} role="img" aria-label={`Line chart of ${title.toLowerCase()} in ${unit} around the alert. The alert period is shaded.`}>
         <ResponsiveContainer width="100%" height={h}>
           <ComposedChart data={rows} margin={{ top: 4, right: 12, bottom: 0, left: 0 }} syncId="alert-sensors" accessibilityLayer={false}>
             <CartesianGrid stroke="var(--line-2)" vertical={false} />

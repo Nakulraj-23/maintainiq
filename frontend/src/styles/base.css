@@ -24,7 +24,7 @@ s { text-decoration-thickness: 1px; }
 .sidebar :focus-visible, .signin-art :focus-visible { outline-color: #8db4f0; }
 main:focus { outline: none; }
 .skip-link { position: fixed; left: 8px; top: -48px; z-index: 100; background: var(--raised); padding: 8px 12px; border-radius: var(--r-ctl); border: 1px solid var(--line); }
-.skip-link:focus { top: 8px; }
+.skip-link:focus-visible { top: 8px; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.8s linear infinite; }

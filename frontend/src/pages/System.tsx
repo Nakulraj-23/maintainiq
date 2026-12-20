@@ -5,7 +5,7 @@ import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { ErrorState, SkeletonBlock } from "../components/States";
 import { useResource } from "../hooks/useResource";
-import { fixed, plural, slugTitle } from "../lib/format";
+import { fixed, plural, seconds, slugTitle } from "../lib/format";
 import { fmtDate, toMs } from "../lib/time";
 import { usePlant } from "../state/plant";
 
@@ -80,10 +80,10 @@ function ProvidersPanel({ s, rows, error }: { s: SystemInfo; rows: LlmCallRow[];
             return (
               <tr key={p.name}>
                 <td>{slugTitle(p.name)}<span className="cell-sub">{p.model}{p.in_chain ? "" : " · not in use"}</span></td>
-                <td>{p.name === "offline" ? <span className="muted">Not needed</span> : p.configured ? <Chip tone="ok">Key set</Chip> : <Chip>No key</Chip>}</td>
+                <td>{p.name === "offline" || p.name === "ollama" ? <span className="muted">Not needed</span> : p.configured ? <Chip tone="ok">Key set</Chip> : <Chip>No key</Chip>}</td>
                 <td className="num">{st ? st.calls : 0}</td>
                 <td className="num">{st && st.calls ? `${Math.round((st.ok / st.calls) * 100)}%` : "–"}</td>
-                <td className="num">{st && st.calls ? `${(st.latencyTotal / st.calls / 1000).toFixed(1)} s` : "–"}</td>
+                <td className="num">{st && st.calls ? seconds(Math.round(st.latencyTotal / st.calls)) : "–"}</td>
                 <td className="num">{st ? st.tokens.toLocaleString("en-IN") : "–"}</td>
               </tr>
             );
@@ -102,7 +102,7 @@ function DetectorTable({ d, title, note }: { d: DetectorEval; title: string; not
   return (
     <div className="eval-block">
       <h3 className="group-title">{title}</h3>
-      <p className="muted">{plural(d.events.length, "failure")} to find across {d.test_windows.toLocaleString("en-IN")} test hours, after training until {d.train_end.slice(0, 10)}.</p>
+      <p className="muted">{plural(d.events.length, "failure")} to find across {d.test_windows.toLocaleString("en-IN")} test hours, after training until {fmtDate(toMs(d.train_end.replace(" ", "T")))}.</p>
       <table className="tbl tbl-tight">
         <caption className="sr-only">{title}</caption>
         <thead><tr><th scope="col">Method</th><th scope="col" className="num">Failures caught</th><th scope="col" className="num">False alerts per week</th></tr></thead>

@@ -24,9 +24,10 @@ export const ScoreChart = memo(function ScoreChart({ points, threshold, alerts, 
   }, [points, threshold, alerts]);
 
   return (
-    <div className="chart" style={{ height }}>
+    <div className="chart" style={{ height }} role="img"
+      aria-label={`Line chart of the hourly anomaly score over the last 7 days. The alarm level is ${threshold.toFixed(1)}. ${spans.length} alert periods are shaded.`}>
       <ResponsiveContainer width="100%" height={height}>
-        <ComposedChart data={rows} margin={{ top: 12, right: 16, bottom: 4, left: 0 }}>
+        <ComposedChart data={rows} margin={{ top: 12, right: 16, bottom: 4, left: 0 }} accessibilityLayer={false}>
           <CartesianGrid stroke="var(--line-2)" vertical={false} />
           <XAxis dataKey="t" type="number" domain={xDomain} ticks={xTicks} tickFormatter={(t: number) => fmtDay(t)}
             tick={{ fill: "var(--ink-3)", fontSize: 12 }} tickLine={false} axisLine={{ stroke: "var(--line)" }} />
@@ -35,8 +36,7 @@ export const ScoreChart = memo(function ScoreChart({ points, threshold, alerts, 
           <Area dataKey="score" type="linear" stroke="none" fill="var(--data)" fillOpacity={0.08} isAnimationActive={false} activeDot={false} />
           <Line dataKey="score" type="linear" stroke="var(--data)" strokeWidth={1.5} dot={false} isAnimationActive={false} activeDot={{ r: 3 }} />
           <Line dataKey="hot" type="linear" stroke="var(--alarm)" strokeWidth={2} dot={false} isAnimationActive={false} activeDot={false} />
-          <ReferenceLine y={threshold} stroke="var(--alarm)" strokeDasharray="5 4" strokeWidth={1.25}
-            label={{ value: `Alarm level ${threshold.toFixed(1)}`, position: "insideTopRight", fill: "var(--alarm)", fontSize: 12 }} />
+          <ReferenceLine y={threshold} stroke="var(--alarm)" strokeDasharray="5 4" strokeWidth={1.25} />
           <Tooltip isAnimationActive={false} cursor={{ stroke: "var(--ink-3)", strokeDasharray: "3 3" }}
             content={({ active, payload }) => {
               const r = payload?.[0]?.payload as Row | undefined;
