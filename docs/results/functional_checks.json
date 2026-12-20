@@ -1,0 +1,58 @@
+{
+  "run_date": "2026-12-20",
+  "database": "maintainiq_test",
+  "results": {
+    "login_me": {
+      "status": "Pass",
+      "actual": "POST /api/auth/login -> 200, role=planner, token issued; GET /api/auth/me -> 200 {\"username\": \"planner\", \"full_name\": \"Maintenance Planner (demo)\", \"role\": \"planner\"}"
+    },
+    "step_hours": {
+      "status": "Pass",
+      "actual": "POST /api/replay/step hours=6 -> 200; cursor 2026-01-15T00:00:00 -> 2026-01-15T06:00:00 (advanced 6:00:00); alerts returned: 0"
+    },
+    "step_invalid": {
+      "status": "Pass",
+      "actual": "hours=0, -3, 721 -> HTTP [422, 422, 422]; unauthenticated step -> 401"
+    },
+    "readings_scores": {
+      "status": "Pass",
+      "actual": "GET /api/readings?hours=24 -> 720 points, GET /api/scores?hours=72 -> 6 points; latest timestamp of each <= replay cursor 2026-01-15T06:00:00"
+    },
+    "until_alert": {
+      "status": "Pass",
+      "actual": "POST /api/replay/step until_alert=true -> cursor 2026-01-18T18:00:00, status running, 1 alert (id 1, top signals ['Pressure fall rate while the compressor rests', 'Average oil temperature', 'Compressor starts in the window'])"
+    },
+    "alerts_list_detail": {
+      "status": "Pass",
+      "actual": "GET /api/alerts -> 1 alert(s); GET /api/alerts/1 -> 200 with 5 evidence signals (top: rest_drop_rate observed 0.0892 vs normal 0.0599, z=19.8); GET /api/alerts/999999 -> 404"
+    },
+    "diagnose_plan": {
+      "status": "Pass",
+      "actual": "POST /api/alerts/1/diagnose -> verdict=supported, failure_mode=air-leak, provider=offline, lists={'kept': 7, 'removed': 0}"
+    },
+    "not_found_ids": {
+      "status": "Pass",
+      "actual": "diagnose unknown alert -> 404; plan unknown diagnosis -> 404; decide unknown work order -> 404"
+    },
+    "reject_path": {
+      "status": "Pass",
+      "actual": "work order 1 drafted (pending_approval); reject with blank note -> 422; reject with note -> 200, status=rejected, decided_by=supervisor, note='Wait for next shutdown'"
+    },
+    "author_cannot_approve": {
+      "status": "Pass",
+      "actual": "work order 2 drafted by supervisor; same supervisor approve -> 403 ('The person who drafted a work order cannot approve it'); a different user (admin) can decide -> 200"
+    },
+    "approve_books_slot": {
+      "status": "Pass",
+      "actual": "work order 3 approved -> status=approved, booked downtime slots in DB=1; second decision -> 409"
+    },
+    "audit_actions": {
+      "status": "Pass",
+      "actual": "GET /api/audit -> 14 events; actions seen: ['alert.diagnosed', 'alert.opened', 'replay.started', 'user.login', 'watcher.trained', 'workorder.approved', 'workorder.drafted', 'workorder.rejected']; POST/PUT on /api/audit -> 405/404 (no write endpoint)"
+    },
+    "health": {
+      "status": "Pass",
+      "actual": "GET /api/health -> 200 {'ok': True}"
+    }
+  }
+}
