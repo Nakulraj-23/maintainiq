@@ -107,7 +107,10 @@ def run_llm_eval(db: Session, *, configured: list[str] | None = None, max_alerts
     `configured=None` uses the provider order from the settings. The replay is reset at the start and again
     at the end, so the demo state is left clean.
     """
+    from app.llm import router
     s = get_settings()
+    # A measurement run may wait out the free tier's per-minute limit; the live app keeps the short wait.
+    saved_wait, router.RATE_WAIT_MAX_S = router.RATE_WAIT_MAX_S, 90.0
     asset = reset_replay(db)
     run = current_run(db, asset.id)
     real_rows: list[dict] = []
@@ -127,6 +130,7 @@ def run_llm_eval(db: Session, *, configured: list[str] | None = None, max_alerts
                 f"verdict {real_rows[-1]['verdict']}, {real_rows[-1]['statements_removed']} of "
                 f"{real_rows[-1]['statements_total']} statements removed")
     reset_replay(db)
+    router.RATE_WAIT_MAX_S = saved_wait
 
     today = today or date.today()
     chain = [p.strip() for p in s.llm_providers.split(",") if p.strip()]

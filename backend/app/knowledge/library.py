@@ -124,4 +124,23 @@ def alert_query(evidence: dict) -> str:
     parts = []
     for e in evidence.get("signals", []):
         parts.append(f"{e['label']} {e['direction']} than normal")
-    return "Symptoms: " + "; ".join(parts) + ". Likely causes, checks and repair actions."
+    return "Symptoms: " + "; ".join(parts) + ". " + " ".join(behaviour(evidence)) + \
+        " Likely causes, checks and repair actions."
+
+
+def behaviour(evidence: dict) -> list[str]:
+    """Say in words what the readings mean together, in the way the notes describe faults.
+
+    The notes describe behaviour ("runs continuously without cycling"), while the readings are numbers per signal.
+    Without this the search matched words like "motor" and "pressure" and missed the right note.
+    """
+    d = {e["feature"]: e["direction"] for e in evidence.get("signals", [])}
+    out = []
+    if d.get("duty_cycle") == "higher" and d.get("starts") == "lower":
+        out.append("The compressor runs continuously without cycling on and off, loaded for hours, "
+                   "running for a larger share of the time.")
+    elif d.get("duty_cycle") == "higher" and d.get("starts") == "higher":
+        out.append("The compressor starts more often and runs for a larger share of the time.")
+    if d.get("rest_drop_rate") == "higher":
+        out.append("Pressure falls faster than normal while the compressor rests.")
+    return out

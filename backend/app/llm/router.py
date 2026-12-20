@@ -82,6 +82,19 @@ def _parse_json(text: str) -> dict:
     return data
 
 
+RATE_WAIT_MAX_S = 20.0
+
+
+def _retry_after(r) -> float | None:
+    """Seconds the provider asks us to wait, if short enough to be worth waiting for."""
+    try:
+        wait = float(r.headers.get("retry-after", ""))
+    except ValueError:
+        m = re.search(r"try again in ([0-9.]+)s", r.text)
+        wait = float(m.group(1)) if m else None
+    return None if wait is None or wait > RATE_WAIT_MAX_S else wait + 0.5
+
+
 def _call_http(provider: str, system: str, user: str) -> tuple[dict, str, int, int]:
     ep = _endpoint(provider)
     if ep is None:
@@ -95,6 +108,13 @@ def _call_http(provider: str, system: str, user: str) -> tuple[dict, str, int, i
     }
     timeout = get_settings().llm_timeout_s if provider != "ollama" else max(get_settings().llm_timeout_s, 120)
     r = httpx.post(url, json=body, headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
+    for _ in range(3):  # free-tier per-minute limit: wait (at most RATE_WAIT_MAX_S) instead of failing over
+        wait = _retry_after(r) if r.status_code == 429 else None
+        if wait is None:
+            break
+        log.info("%s rate limited; waiting %.1f s", provider, wait)
+        time.sleep(wait)
+        r = httpx.post(url, json=body, headers={"Authorization": f"Bearer {key}"}, timeout=timeout)
     if r.status_code >= 400:
         raise LLMError(f"{provider}: HTTP {r.status_code}: {r.text[:200]}")
     j = r.json()

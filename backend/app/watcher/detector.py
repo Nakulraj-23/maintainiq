@@ -95,8 +95,13 @@ class TrainedDetector:
                 "direction": "higher" if mean_z > 0 else "lower",
                 "key": f in KEY_FEATURES,
             })
+        # The signals the detector scores on come first: they are why the alert fired. Side-effects of the same
+        # behaviour (for example dryer or separator pressure while the compressor is loaded) can move far more in
+        # z terms, and used to crowd them out, which sent the library search to the wrong notes.
         out.sort(key=lambda e: abs(e["z"]), reverse=True)
-        return out[:top]
+        key = [e for e in out if e["key"] and abs(e["z"]) >= 2][: top - 1]
+        rest = [e for e in out if e not in key]
+        return key + rest[: top - len(key)]
 
     def to_json(self) -> dict:
         return {"regimes": self.regimes, "baseline": self.baseline,

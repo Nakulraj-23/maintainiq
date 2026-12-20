@@ -36,9 +36,14 @@ UP = {"higher", "high", "rise", "rises", "rising", "risen", "increase", "increas
 DOWN = {"lower", "low", "fall", "falls", "falling", "drop", "drops", "dropped", "decrease",
         "decreases", "decreased", "decreasing", "less", "slower", "shorter", "below", "reduced", "down"}
 NUM = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?")
+MINUS = re.compile(r"[\u2212\u2013\u2014\u2011\u2012](?=\d)")  # typographic minus signs written by models
+REF_TAG = re.compile(r"\(?\b(?:chunk|signal|tool):[\w.]+\)?")  # "(chunk:43)" is a citation, not a figure
+CITED_IN_TEXT = re.compile(r"\b(chunk|signal|tool):([\w.]+?)(?=[\s,;)]|\.?$)")
+CLAUSE = re.compile(r"[,;(]|\bwhereas\b|\bbut\b|\bversus\b|\bvs\b")
+NAME_FILLER = {"compressor", "pressure", "time", "times", "the", "is", "off", "on"}
 MIN_SUPPORT = 0.5  # share of the claim's content words found in its cited evidence
 MIN_RELEVANCE = 0.34  # share of them found in the cited library passage alone
-GENERIC = {"compressor", "air", "normal", "system", "unit", "time", "alert", "window", "value",
+GENERIC = {"far", "much", "very", "compressor", "air", "normal", "system", "unit", "time", "alert", "window", "value",
            "suggests", "indicates", "consistent", "likely", "points", "shows", "observed",
            "vs", "per", "hour", "hours", "about", "around", "approximately", "roughly", "because", "which"}
 
@@ -118,9 +123,36 @@ def _evidence_text(allowed: Allowed, refs: list[tuple[str, str]]) -> str:
     return " ".join(out)
 
 
+def _normalise(text: str) -> str:
+    return REF_TAG.sub(" ", MINUS.sub("-", text))
+
+
+def _said_direction(text: str, label: str, n_signals: int) -> str | None:
+    """The up/down word that talks about THIS signal: taken from the clause that names it.
+
+    A claim like "outlet pressure is 8.3 vs 0.6, showing a large drop across the separator" must not be read as
+    "outlet pressure dropped". If no clause names the signal, the whole claim is used only when it cites one signal.
+    """
+    name = {stem(w) for w in tokens(label)}
+    if name & NAME_SYNONYMS:  # "Pressure drop" is also written "pressure fall"
+        name |= NAME_SYNONYMS
+    distinct = {w for w in name if w not in {stem(x) for x in NAME_FILLER}}
+    clauses = [c for c in CLAUSE.split(text.lower()) if c.strip()]
+    hit = next((c for c in clauses if distinct & {stem(w) for w in TOKEN.findall(c)}), None)
+    if hit is None:
+        if n_signals > 1:
+            return None
+        hit = text.lower()
+    # Raw words here: the search tokenizer drops "more"/"less" as stop words.
+    return next((("higher" if w in UP else "lower") for w in TOKEN.findall(hit)
+                 if stem(w) not in name and (w in UP or w in DOWN)), None)
+
+
 def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> ClaimResult:
+    text_shown, text = text, _normalise(text)
+
     def res(kept, check, reason, support=0.0):
-        return ClaimResult(kind, text, list(refs), kept, check, reason, round(support, 2))
+        return ClaimResult(kind, text_shown, list(refs), kept, check, reason, round(support, 2))
 
     if not refs:
         return res(False, "has_ref", "No evidence was cited.")
@@ -132,25 +164,19 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
         if not ok:
             return res(False, "ref_exists", "It cited a source that is not part of this alert's evidence.")
 
-    # Direction: the first up/down word in the claim, ignoring words that are
+    # Direction: the up/down word in the clause that names the signal, ignoring words that are
     # part of the signal's own name ("Pressure fall rate" is a name, not a fall).
-    for k, v in parsed:
-        if k != "signal":
-            continue
+    sig_refs = [v for k, v in parsed if k == "signal"]
+    for v in sig_refs:
         e = allowed.signals[v]
-        name = {stem(w) for w in tokens(e["label"])}
-        if name & NAME_SYNONYMS:  # "Pressure drop" is also written "pressure fall"
-            name |= NAME_SYNONYMS
-        # Raw words here: the search tokenizer drops "more"/"less" as stop words.
-        said = next((("higher" if w in UP else "lower") for w in TOKEN.findall(text.lower())
-                     if stem(w) not in name and (w in UP or w in DOWN)), None)
+        said = _said_direction(text, e["label"], len(sig_refs))
         if said and said != e["direction"]:
             return res(False, "direction", f"Says {e['label'].lower()} went {'up' if said == 'higher' else 'down'}; "
                                            f"it went {'up' if e['direction'] == 'higher' else 'down'}.")
 
     ev_nums = _evidence_numbers(allowed, parsed)
-    for n in _numbers(text):
-        if not any(abs(n - e) <= max(0.05 * abs(e), 0.011) for e in ev_nums):
+    for n in _numbers(text):  # a z-score may be written with its sign; the evidence keeps its size
+        if not any(abs(m - e) <= max(0.05 * abs(e), 0.011) for e in ev_nums for m in (n, abs(n))):
             return res(False, "numbers", f"The number {n:g} does not appear in the cited evidence.")
 
     # Numbers were checked above; units come with the signal. Neither counts as a key word.
@@ -171,6 +197,15 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
         topical = {w for w in content if stem(w) != stem("pressure")} or content
         relevance = sum(1 for w in topical if stem(w) in chunk_words) / len(topical)
         if relevance < MIN_RELEVANCE:
+            # A plain sensor reading, fully backed by its own signal, is still true: keep it, but it does not count
+            # as evidence for the fault (gate() only counts findings that passed every check).
+            sig_only = [(k, v) for k, v in parsed if k == "signal"]
+            if sig_only:
+                sig_words = {stem(w) for w in tokens(_evidence_text(allowed, sig_only))}
+                if sum(1 for w in content if stem(w) in sig_words) / len(content) >= MIN_SUPPORT:
+                    return res(True, "reading_only", "The sensor reading is backed, but the cited note does not "
+                                                     "describe it, so it is not counted as proof of the fault.",
+                               relevance)
             return res(False, "relevance", f"The cited passage does not describe this ({relevance:.0%} overlap).",
                        relevance)
     return res(True, "passed", "Every check passed.", support)
@@ -182,10 +217,13 @@ def gate(answer: dict, allowed: Allowed, valid_modes: set[str]) -> dict:
     for section in ("findings", "checks", "actions"):
         for item in answer.get(section) or []:
             if isinstance(item, dict):
-                results.append(check_claim(section, str(item.get("text", "")),
-                                           [str(r) for r in item.get("refs") or []], allowed))
+                text = str(item.get("text", ""))
+                refs = [str(r) for r in item.get("refs") or []]
+                if not refs:  # some models write "(signal:x, chunk:5)" in the sentence and leave refs empty
+                    refs = [f"{k}:{v}" for k, v in CITED_IN_TEXT.findall(text)]
+                results.append(check_claim(section, text, refs, allowed))
     mode = str(answer.get("failure_mode", "")).strip()
-    findings_kept = [r for r in results if r.kind == "findings" and r.kept]
+    findings_kept = [r for r in results if r.kind == "findings" and r.kept and r.check == "passed"]
     removed = [r for r in results if not r.kept]
 
     if mode not in valid_modes:
