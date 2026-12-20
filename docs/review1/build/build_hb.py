@@ -71,7 +71,7 @@ prob = {
  8: "**Pipeline.** Sensor replay, then the Watcher (anomaly detection with per-time-of-day baselines), the Diagnoser (hybrid retrieval over 11 team-written failure-mode notes plus a language model), the Evidence Gate (six deterministic checks), the Planner (three tools, at most 5 steps) and Approval with an audit log.",
  9: "**Data.** Real MetroPT-3 data (metro train air production unit, Porto; 15 signals; Feb-Sep 2020; 1,516,948 readings at 10 s in our copy; 4 operator-reported air-leak failures), replayed as if live. The failure-mode notes are written by the team; they are not manufacturer manuals.",
  10: "**Stack.** Python 3.13, FastAPI, PostgreSQL 16 with pgvector, React 19 with TypeScript and Vite. Free language-model tiers (Groq, Google AI Studio), local Ollama and an offline fallback. Modular monolith on one laptop. SDG 9, target 9.4.",
- 11: "**Results at Review 1 (target TRL 3).** Detector on real MetroPT-3: 3 of 4 air-leak failures caught with 7 false alerts (0.4 per week); Isolation Forest: 2 of 4 with 3 false alerts. Evidence gate stress test: 31 of 31 injected errors removed, 0 of 186 correct statements removed. 22 automated tests pass.",
+ 11: "**Results at Review 1 (target TRL 3).** Detector on real MetroPT-3: 3 of 4 air-leak failures caught with 7 false alerts (0.4 per week); Isolation Forest: 2 of 4 with 3 false alerts. Evidence gate stress test: 31 of 31 injected errors removed, 0 of 186 correct statements removed. 37 automated tests pass.",
  12: "**Not yet measured (planned).** Diagnosis accuracy with real language models, latency of live providers, and a user study. Early warning before a failure is future work.",
 }
 for r, txt in prob.items(): fill(uniq(t2.rows[r])[0], [txt], 11, L)

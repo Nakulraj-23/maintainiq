@@ -21,7 +21,7 @@ w.bullets([
   "**Team size.** Three students, one of them writing all the code. A system with many services needs many repositories, pipelines and interfaces to keep in step. We do not have the people for that.",
   "**One laptop, demo-only running.** The system runs on a laptop only while we demonstrate it. There is no production traffic, so there is nothing to scale out.",
   "**Zero budget.** One process and one Docker container (PostgreSQL) cost nothing. Message brokers, service meshes or cloud functions would add running cost or free-tier limits.",
-  "**Easy to test.** The whole flow (login, replay, alert, diagnose, plan, role checks, approve, audit) is tested in one pytest run with 22 passing tests. No service has to be started or mocked over a network.",
+  "**Easy to test.** The whole flow (login, replay, alert, diagnose, plan, role checks, approve, audit) is tested in one pytest run with 37 passing tests. No service has to be started or mocked over a network.",
   "**Consistent data.** An approval books a downtime slot, changes the work order and writes an audit row in one database transaction. This is simple in one database and hard across several.",
   "**Honest evidence for the project.** The Review 1 goal is to show that the idea works end to end. A monolith gets us there fastest.",
 ])

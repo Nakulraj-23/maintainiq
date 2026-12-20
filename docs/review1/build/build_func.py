@@ -167,7 +167,7 @@ NFR = [
  ("NFR-11", "Portability", "Runs on one laptop; the database runs in Docker Compose; no cloud account is needed.", "README set-up steps", "All"),
  ("NFR-12", "Cost", "Zero running cost: free tiers, local Ollama, open-source libraries.", "No paid service in the stack", "All"),
  ("NFR-13", "Privacy", "No personal data is used. Prompts sent to outside providers contain sensor-derived evidence and library text only.", "Review of prompt content", "US4, US5"),
- ("NFR-14", "Sustainability", "Compute use of test and evaluation runs is measured with CodeCarbon [CONFIRM: tool named at Review 0].", "Carbon log kept by the team; results planned", "All"),
+ ("NFR-14", "Sustainability", "Compute use of test and evaluation runs is measured with CodeCarbon.", "Carbon log kept by the team; results planned", "All"),
  ("NFR-15", "Reproducibility", "Detector and gate results can be reproduced with one command (`python -m app.cli evaluate`); results are saved as JSON.", "docs/results/*.json", "US3, US6"),
 ]
 w.table(["ID", "Category", "Requirement", "How it is checked", "Story"], [list(r) for r in NFR], [800, 1450, 3500, 2376, 900], size=9, bold_first_col=True)

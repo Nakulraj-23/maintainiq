@@ -35,7 +35,7 @@ visible placeholder in square brackets, e.g. `[GUIDE NAME]`, never invent it.
 - Sprint 1: 21 Dec 2026 to 8 Jan 2027. Architecture style declared: **modular monolith** (compare against microservices
   and event-driven; explain why monolith fits a 3-person team, one laptop, demo-only running, zero budget).
 - SDG 9 (Industry, Innovation and Infrastructure), target 9.4 (upgrade infrastructure and retrofit industries for
-  resource efficiency); secondary link 12.5 is NOT claimed. Sustainability tool: CodeCarbon (`[CONFIRM: tool named at Review 0]`).
+  resource efficiency); secondary link 12.5 is NOT claimed. Sustainability tool: CodeCarbon.
 - Cost: zero. Free tiers only (Groq, Google AI Studio Gemini), local Ollama, and an offline rule-based fallback.
 
 ## Problem

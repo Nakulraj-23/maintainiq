@@ -91,7 +91,7 @@ fill(c.rows[6].cells[2], [
  "1. Detector: on real MetroPT-3 (train 1 Feb to 17 Mar 2020, test after), report how many of the 4 operator-reported air-leak failures are caught and the false alerts per week, for the regime-aware method and for Isolation Forest. Review 1 result: 3 of 4 with 0.4 false alerts per week, against 2 of 4 with 0.17 per week.",
  "2. Evidence gate: remove injected unsupported statements without removing correct ones. Review 1 result: 31 of 31 errors removed, 0 of 186 correct statements removed. Planned: repeat on real language-model output.",
  "3. Diagnosis quality (planned, Review 2): measure with real language models how often the right failure mode is named and how many statements the gate removes, with and without the gate; record latency of live providers.",
- "4. Prototype: login, replay, alert, diagnosis, plan, approval and audit working on one laptop at zero cost, with all automated tests passing in CI (22 tests passing at Review 1).",
+ "4. Prototype: login, replay, alert, diagnosis, plan, approval and audit working on one laptop at zero cost, with all automated tests passing in CI (37 tests passing at Review 1).",
  "5. Sustainability (planned): measure the carbon footprint of test and evaluation runs with CodeCarbon and report it."])
 # architecture picture
 cell = c.rows[7].cells[2]
@@ -127,8 +127,8 @@ def team_target(cell, new):
         if "Team target" in p.text:
             set_par_text(p, "Team target: " + new)
 rows = [
- ("Nov 2026", ["Topic shortlist, problem definition and draft validation form (Review 0)."], "TRL 2 [CONFIRM]"),
- ("Jan 2027 (Review 1: 9 Jan)", ["Sprint 1 (21 Dec 2026 to 8 Jan 2027): full pipeline on a laptop (replay, Watcher, Diagnoser, evidence gate, planner, approval, audit, web UI); detector evaluation on real MetroPT-3; gate stress test; 22 automated tests and CI; Architecture, Functional, Validation and Handbook documents."], "TRL 3"),
+ ("Nov 2026", ["Project confirmed (MaintainIQ); problem definition, data and requirements (Sprint 0)."], "TRL 2 [CONFIRM]"),
+ ("Jan 2027 (Review 1: 9 Jan)", ["Sprint 1 (21 Dec 2026 to 8 Jan 2027): full pipeline on a laptop (replay, Watcher, Diagnoser, evidence gate, planner, approval, audit, web UI); detector evaluation on real MetroPT-3; gate stress test; 37 automated tests and CI; Architecture, Functional, Validation and Handbook documents."], "TRL 3"),
  ("Mar 2027 (Review 2: 2-9 Mar)", ["Sprint 2 (planned): evaluate diagnoses with real language models, with and without the gate; measure live-provider latency; improve the detector and library; carbon log with CodeCarbon; IEEE article draft."], "TRL 4 [CONFIRM]"),
  ("Apr 2027 (Review 3: 20-24 Apr)", ["Sprint 3 (planned): user feedback session; fixes; final evaluation; project report (28 Apr to 6 May 2027) and demo; article ready for submission. Viva: 7-15 May 2027."], "TRL 5 [CONFIRM]"),
 ]
@@ -137,7 +137,7 @@ for i, (mon, deliver, tgt) in enumerate(rows, start=1):
 
 # ------------------------------------------------------------------ E
 e = T[4]
-fill(e.rows[0].cells[1], ["\u2612 TRL 3      \u2610 RRL ___      Evidence: proof of concept running on a laptop; full pipeline built; 22 automated tests passing; detector and gate results reproducible with one command (docs/results/)."])
+fill(e.rows[0].cells[1], ["\u2612 TRL 3      \u2610 RRL ___      Evidence: proof of concept running on a laptop; full pipeline built; 37 automated tests passing; detector and gate results reproducible with one command (docs/results/)."])
 fill(e.rows[1].cells[1], ["\u2612 TRL 5 [CONFIRM with guide]      \u2610 RRL ___"])
 
 # ------------------------------------------------------------------ F
@@ -146,7 +146,7 @@ fill(f.rows[0].cells[2], ["Agile - Scrum. Sprint 1: 21 December 2026 to 8 Januar
 fill(f.rows[1].cells[2], ["SDG: 9 (Industry, Innovation and Infrastructure)     Target: 9.4",
  "Target 9.4 asks for upgrading infrastructure and retrofitting industries for resource efficiency. MaintainIQ works on top of sensors a plant already has and helps teams diagnose faults and plan repairs on existing equipment. We do not claim measured savings; any impact will be argued from our evaluation results. No other SDG is claimed."])
 fill(f.rows[2].cells[2], [
- "**Environmental impact:** development and demos run on one laptop; language models run on free tiers or locally. We measure the compute of test and evaluation runs with CodeCarbon [CONFIRM: tool named at Review 0].",
+ "**Environmental impact:** development and demos run on one laptop; language models run on free tiers or locally. We measure the compute of test and evaluation runs with CodeCarbon.",
  "**Data privacy:** the data is a public machine dataset; no personal data is used. Prompts sent to outside providers contain sensor-derived evidence and library text only. Keys are kept in environment variables.",
  "**AI and ethical risks:** a wrong instruction could cost money or safety. Mitigations: evidence gate, \"I don't know\" answers, validated tools, human approval by a supervisor, audit log. The failure-mode notes are written by the team and are not manufacturer manuals."])
 fill(f.rows[3].cells[2], ["1. [CONFIRM: industry / research-centre collaborator, contact person and approval letter, or write \"None\"]",
