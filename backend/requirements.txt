@@ -1,0 +1,20 @@
+# Pinned versions tested together (Python 3.13). All free and open source.
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+pgvector==0.5.1
+alembic==1.20.1
+pydantic==2.14.4
+pydantic-settings==2.16.4
+httpx==0.29.0
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.10.0
+rank-bm25==0.2.2
+bcrypt==5.1.0
+PyJWT==2.15.1
+fastembed==0.10.0
+codecarbon==3.3.3
+pytest==9.2.0
+ruff==0.17.8

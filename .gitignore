@@ -1,0 +1,19 @@
+# secrets and local config
+.env
+backend/.env
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/.models/
+# data (large / licensed separately): keep only the small labelled files
+data/*.csv
+!data/README.md
+# node
+node_modules/
+frontend/dist/
+# os
+.DS_Store
+emissions.csv

@@ -1,0 +1,176 @@
+"""The evidence gate: plain code that checks every statement the model made.
+
+A language model can write a confident sentence with no basis. Before anyone
+sees a diagnosis, each claim must point to proof the system actually holds:
+  - "chunk:<id>"   a passage from the failure-mode library that was retrieved
+                   for THIS alert (the model cannot cite what it was not shown);
+  - "signal:<key>" a sensor feature in THIS alert's evidence;
+  - "tool:<name>"  the output of a planner tool call (stock, slot, cost).
+
+Checks, in order (the first failure decides the reason):
+  1. has_ref       the claim cites at least one reference
+  2. ref_exists    every cited reference exists in the allowed set
+  3. direction     words like "rises/higher" or "falls/lower" next to a signal
+                   must match that signal's measured direction
+  4. numbers       every number in the claim appears in the cited evidence
+                   (within 5%), so no invented figures
+  5. support       the claim shares enough content words with the cited
+                   passages and signal labels (lexical entailment check)
+
+Claims that fail are removed and shown separately with the reason. The final
+verdict: "supported" (everything kept), "partial" (core diagnosis kept, some
+claims removed) or "abstain" (the diagnosis itself is unsupported, so the
+system says "I don't know" instead of guessing).
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from app.knowledge.embed import tokens
+
+UP = {"higher", "high", "rise", "rises", "rising", "risen", "increase", "increases", "increased",
+      "increasing", "more", "faster", "longer", "above", "elevated", "climbs", "climbing", "up"}
+DOWN = {"lower", "low", "fall", "falls", "falling", "drop", "drops", "dropped", "decrease",
+        "decreases", "decreased", "decreasing", "less", "slower", "shorter", "below", "reduced", "down"}
+NUM = re.compile(r"(?<![\w.])-?\d+(?:\.\d+)?")
+MIN_SUPPORT = 0.5  # share of the claim's content words found in its cited evidence
+GENERIC = {"compressor", "air", "normal", "system", "unit", "time", "alert", "window", "value",
+           "suggests", "indicates", "consistent", "likely", "points", "shows", "observed"}
+
+
+@dataclass
+class Allowed:
+    chunks: dict[int, str]                       # chunk id -> passage text (with title, section)
+    signals: dict[str, dict]                      # feature key -> evidence entry
+    tools: dict[str, dict] = field(default_factory=dict)  # tool name -> its output
+
+
+@dataclass
+class ClaimResult:
+    kind: str
+    text: str
+    refs: list[str]
+    kept: bool
+    check: str            # name of the failed check, or "passed"
+    reason: str
+    support: float
+
+
+def stem(w: str) -> str:
+    """Very light stemming so 'estimated' matches 'estimate' and 'rests' matches 'rest'."""
+    for suf in ("ing", "ed", "es", "s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            w = w[: -len(suf)]
+            break
+    return w.rstrip("e") if len(w) > 3 else w
+
+
+def _parse_ref(ref: str) -> tuple[str, str]:
+    kind, _, val = str(ref).partition(":")
+    return kind.strip().lower(), val.strip()
+
+
+def _numbers(text: str) -> list[float]:
+    return [float(x) for x in NUM.findall(text)]
+
+
+def _evidence_numbers(allowed: Allowed, refs: list[tuple[str, str]]) -> list[float]:
+    nums: list[float] = []
+    for kind, val in refs:
+        if kind == "chunk":
+            nums += _numbers(allowed.chunks[int(val)])
+        elif kind == "signal":
+            e = allowed.signals[val]
+            nums += [e["observed"], e["normal"], abs(e["z"])]
+            if e.get("unit") == "fraction":  # 0.37 may be written as 37%
+                nums += [e["observed"] * 100, e["normal"] * 100]
+        elif kind == "tool":
+            nums += _numbers(str(allowed.tools[val]))
+    return nums
+
+
+def _evidence_text(allowed: Allowed, refs: list[tuple[str, str]]) -> str:
+    out = []
+    for kind, val in refs:
+        if kind == "chunk":
+            out.append(allowed.chunks[int(val)])
+        elif kind == "signal":
+            e = allowed.signals[val]
+            out.append(f"{e['label']} {e['direction']} {e.get('unit', '')} {val.replace('_', ' ')}")
+        elif kind == "tool":
+            out.append(f"{val.replace('_', ' ')} {allowed.tools[val]}".replace("_", " "))
+    return " ".join(out)
+
+
+def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> ClaimResult:
+    def res(kept, check, reason, support=0.0):
+        return ClaimResult(kind, text, list(refs), kept, check, reason, round(support, 2))
+
+    if not refs:
+        return res(False, "has_ref", "No evidence was cited.")
+    parsed = [_parse_ref(r) for r in refs]
+    for k, v in parsed:
+        ok = ((k == "chunk" and v.isdigit() and int(v) in allowed.chunks)
+              or (k == "signal" and v in allowed.signals)
+              or (k == "tool" and v in allowed.tools))
+        if not ok:
+            return res(False, "ref_exists", f"Cited '{k}:{v}', which was not part of this alert's evidence.")
+
+    words = set(tokens(text))
+    for k, v in parsed:
+        if k != "signal":
+            continue
+        d = allowed.signals[v]["direction"]
+        # Ignore direction words that are part of the signal's own name ("Pressure fall rate").
+        words_d = words - set(tokens(allowed.signals[v]["label"]))
+        if d == "higher" and words_d & DOWN and not words_d & UP:
+            return res(False, "direction", f"Says {allowed.signals[v]['label'].lower()} went down; it went up.")
+        if d == "lower" and words_d & UP and not words_d & DOWN:
+            return res(False, "direction", f"Says {allowed.signals[v]['label'].lower()} went up; it went down.")
+
+    ev_nums = _evidence_numbers(allowed, parsed)
+    for n in _numbers(text):
+        if not any(abs(n - e) <= max(0.05 * abs(e), 0.011) for e in ev_nums):
+            return res(False, "numbers", f"The figure {n:g} does not appear in the cited evidence.")
+
+    # Numbers were checked above; units come with the signal. Neither counts as a key word.
+    content = set(tokens(NUM.sub(" ", text))) - GENERIC - UP - DOWN
+    if not content:
+        return res(True, "passed", "Short claim; references verified.", 1.0)
+    ev_words = {stem(w) for w in tokens(_evidence_text(allowed, parsed))}
+    support = sum(1 for w in content if stem(w) in ev_words) / len(content)
+    if support < MIN_SUPPORT:
+        return res(False, "support", f"Only {support:.0%} of the claim's key words appear in the cited evidence.",
+                   support)
+    return res(True, "passed", "Every check passed.", support)
+
+
+def gate(answer: dict, allowed: Allowed, valid_modes: set[str]) -> dict:
+    """Check a diagnosis (or plan) answer. Returns kept/removed claims and a verdict."""
+    results: list[ClaimResult] = []
+    for section in ("findings", "checks", "actions"):
+        for item in answer.get(section) or []:
+            if isinstance(item, dict):
+                results.append(check_claim(section, str(item.get("text", "")),
+                                           [str(r) for r in item.get("refs") or []], allowed))
+    mode = str(answer.get("failure_mode", "")).strip()
+    findings_kept = [r for r in results if r.kind == "findings" and r.kept]
+    removed = [r for r in results if not r.kept]
+
+    if mode not in valid_modes:
+        verdict, why = "abstain", f"Proposed failure mode '{mode}' is not one of the retrieved documents."
+    elif not findings_kept:
+        verdict, why = "abstain", "No finding linking the sensor evidence to this failure mode survived the checks."
+    elif removed:
+        verdict, why = "partial", f"{len(removed)} of {len(results)} statements were removed."
+    else:
+        verdict, why = "supported", "Every statement is backed by cited evidence."
+    return {
+        "verdict": verdict,
+        "reason": why,
+        "failure_mode": mode if verdict != "abstain" else None,
+        "kept": [r.__dict__ for r in results if r.kept],
+        "removed": [r.__dict__ for r in removed],
+        "counts": {"total": len(results), "kept": len(results) - len(removed), "removed": len(removed)},
+    }

@@ -1,0 +1,13 @@
+{
+  "dataset": "synthetic fixture (NOT real data)",
+  "failures": [
+    {
+      "start": "2026-01-19T06:00:00",
+      "end": "2026-01-19T14:00:00",
+      "kind": "Air leak (synthetic)",
+      "verified": true,
+      "ramp_start": "2026-01-18T00:00:00",
+      "note": "Injected by app.data.fixture; ground truth by construction."
+    }
+  ]
+}
