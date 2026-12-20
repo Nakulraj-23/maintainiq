@@ -9,9 +9,28 @@ visible placeholder in square brackets, e.g. `[GUIDE NAME]`, never invent it.
 - SRM Institute of Science and Technology, B.Tech CSE (Business Systems), DSBS department, major project AY 2026-27.
 - Team: Nakul Raj (RA2311042010068), Kevin Dhyanesh (RA2311042010014), Lakishayaa Kumar (RA2311042010085).
   Guide: `[GUIDE NAME]`, `[DESIGNATION]`, `[EMAIL]`. Member emails/phones: placeholders.
-- Scrum roles: Nakul Raj = Product Owner and lead developer (all code); Kevin Dhyanesh = Scrum Master and QA
-  (MS Planner board, daily stand-ups in OneNote, runs tests, sprint retrospective, carbon log);
-  Lakishayaa Kumar = data and research (data exploration, failure-mode library sources, UI wireframes, IEEE article draft).
+- Roles: all three are developers with equal weight. Each owns a module end to end (design, code ownership, tests,
+  documentation and demo of that part). Describe roles as ownership and responsibilities only; do not claim any past
+  work by anyone beyond this brief. Scrum roles: Nakul Raj = Product Owner; Kevin Dhyanesh = Scrum Master (MS Planner
+  board, daily stand-ups in OneNote); Lakishayaa Kumar = developer (no extra Scrum role).
+  - **Module A "Data and detection"** - Nakul Raj (RA2311042010068): data layer (MetroPT-3 loader, synthetic fixture,
+    ingest), sensor replay, watcher (feature engineering, regime-aware robust z-score detector, Isolation Forest
+    comparison, alerting), LLM router (provider fallback, record/replay cache, call log), system integration and
+    deployment (Docker, Alembic, CI). Files: backend/app/data/, replay.py, watcher/, llm/, cli.py, docker-compose.yml, .github/.
+  - **Module B "Trust and action"** - Kevin Dhyanesh (RA2311042010014): evidence gate (six checks, verdicts), planner
+    agent and its tools (stock, downtime slot, cost, bounded loop), work-order approval rules, authentication and roles
+    (bcrypt, JWT, authorization matrix), audit log, quality engineering (pytest suite, functional test cases, gate stress
+    test, CodeCarbon run), MS Planner board and OneNote stand-ups. Files: backend/app/planner/, api/auth.py, the decision
+    endpoint in api/routes.py, tests/, scripts/carbon_test_run.py, scripts/functional_checks.py.
+  - **Module C "Knowledge and experience"** - Lakishayaa Kumar (RA2311042010085): failure-mode library (11 notes,
+    sources), document chunking, embeddings, hybrid retrieval (pgvector + BM25 + Reciprocal Rank Fusion), diagnoser
+    (prompt, structured output, offline baseline), React dashboard (screens, charts, UX copy, accessibility), IEEE
+    article draft. Files: backend/app/knowledge/, frontend/src/.
+  - Shared: all three present their own module and its part of the live demo; architecture decisions were made together.
+  - Code-review pairings: Nakul reviews Kevin's module, Kevin reviews Lakishayaa's, Lakishayaa reviews Nakul's.
+  - Story ownership (Sprint 1): login/roles Kevin; replay and live dashboard Nakul (dashboard part Lakishayaa); anomaly
+    alert with evidence Nakul; cited diagnosis Lakishayaa; draft work order via tools Kevin; evidence gate verdicts Kevin;
+    supervisor approve/reject with audit trail Kevin (UI part Lakishayaa). Sprint 1 hours: 40 / 40 / 40.
 - Review 1: 9 January 2027. Target TRL 3 (proof of concept: critical features working on a laptop, tests passing).
 - Sprint 1: 21 Dec 2026 to 8 Jan 2027. Architecture style declared: **modular monolith** (compare against microservices
   and event-driven; explain why monolith fits a 3-person team, one laptop, demo-only running, zero budget).

@@ -41,7 +41,17 @@ Sign in as `planner`, `supervisor` or `admin` (password set by `SEED_PASSWORD`,
 default `maintainiq-demo`). Tests: `cd backend && pytest`.
 
 ## Team
-Nakul Raj (RA2311042010068), Kevin Dhyanesh (RA2311042010014),
-Lakishayaa Kumar (RA2311042010085). SRM Institute of Science and Technology.
+SRM Institute of Science and Technology. All three members are developers with equal
+weight; each owns one module end to end (design, code, tests, documentation and demo of
+that part). Architecture decisions were made together.
+
+| Module | Owner | Owns |
+|---|---|---|
+| A: Data and detection | Nakul Raj (RA2311042010068), Product Owner | data layer, sensor replay, watcher, LLM router, integration and deployment (`backend/app/data/`, `replay.py`, `watcher/`, `llm/`, `cli.py`, `docker-compose.yml`, `.github/`) |
+| B: Trust and action | Kevin Dhyanesh (RA2311042010014), Scrum Master | evidence gate, planner and tools, approval rules, authentication and roles, audit log, quality engineering (`backend/app/planner/`, `api/auth.py`, decision endpoint in `api/routes.py`, `tests/`, `scripts/carbon_test_run.py`, `scripts/functional_checks.py`) |
+| C: Knowledge and experience | Lakishayaa Kumar (RA2311042010085) | failure-mode library, chunking, embeddings, hybrid retrieval, diagnoser, React dashboard (`backend/app/knowledge/`, `frontend/src/`) |
+
+Code review pairings: Nakul reviews Kevin's module, Kevin reviews Lakishayaa's,
+Lakishayaa reviews Nakul's.
 
 Data: MetroPT-3 (Veloso et al., Scientific Data 2022), CC BY 4.0.

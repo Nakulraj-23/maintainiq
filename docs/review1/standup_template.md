@@ -1,6 +1,6 @@
 # Daily Stand-up: OneNote page template (MaintainIQ)
 
-Scrum Master: Kevin Dhyanesh. Keep one OneNote page per sprint (e.g. "Sprint 1: 21 Dec 2026 - 8 Jan 2027") and add one block per stand-up using the template below. Stand-ups are short (about 15 minutes); blockers get an owner and a date.
+Scrum Master: Kevin Dhyanesh. Each member reports on their own module (Nakul: A, data and detection; Kevin: B, trust and action; Lakishayaa: C, knowledge and experience). Keep one OneNote page per sprint (e.g. "Sprint 1: 21 Dec 2026 - 8 Jan 2027") and add one block per stand-up using the template below. Stand-ups are short (about 15 minutes); blockers get an owner and a date.
 
 ## Template (copy for each stand-up)
 
@@ -8,9 +8,9 @@ Scrum Master: Kevin Dhyanesh. Keep one OneNote page per sprint (e.g. "Sprint 1: 
 
 | Member | Yesterday (what I finished) | Today (what I will do) | Blockers / help needed |
 |---|---|---|---|
-| Nakul Raj | | | |
-| Kevin Dhyanesh | | | |
-| Lakishayaa Kumar | | | |
+| Nakul Raj (Module A) | | | |
+| Kevin Dhyanesh (Module B) | | | |
+| Lakishayaa Kumar (Module C) | | | |
 
 **Planner board check:** [any card moved, added or blocked]
 **Action items:** [what, who, by when]

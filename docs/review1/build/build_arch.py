@@ -79,6 +79,13 @@ w.table(["Component", "Responsibility", "Main technology"], [
   ["models.py, db.py", "15 tables, sessions, migrations", "SQLAlchemy 2.1, Alembic"],
   ["cli.py", "Commands to train the Watcher and run the evaluation", "Python"],
 ], [1900, 4700, 2426], size=9.5, bold_first_col=True)
+w.h3("Module ownership")
+w.p("The three members are all developers with equal weight. Each owns one module end to end: design, code ownership, tests, documentation and the demo of that part. Architecture decisions were made together. Each person reviews another person's module (Nakul reviews Kevin's, Kevin reviews Lakishayaa's, Lakishayaa reviews Nakul's).", 11)
+w.table(["Module", "Owner", "Components owned", "Reviewed by"], [
+  ["A: Data and detection", "Nakul Raj (RA2311042010068), Product Owner", "data layer (backend/app/data/: MetroPT-3 loader, synthetic fixture, ingest); replay.py; watcher/ (features, regime-aware robust z-score detector, Isolation Forest comparison, alerting); llm/ (router, provider fallback, record/replay cache, call log); cli.py; system integration and deployment (docker-compose.yml, Alembic, .github/ CI)", "Lakishayaa Kumar"],
+  ["B: Trust and action", "Kevin Dhyanesh (RA2311042010014), Scrum Master", "planner/ (evidence gate with six checks and verdicts; planner agent and its tools: stock, downtime slot, cost, bounded loop; work-order approval rules); api/auth.py (bcrypt, JWT, authorization matrix); decision endpoint in api/routes.py; audit log; tests/, scripts/functional_checks.py, scripts/carbon_test_run.py (pytest suite, functional test cases, gate stress test, CodeCarbon run)", "Nakul Raj"],
+  ["C: Knowledge and experience", "Lakishayaa Kumar (RA2311042010085)", "knowledge/ (failure-mode library of 11 notes and sources, document chunking, embeddings, hybrid retrieval with pgvector + BM25 + Reciprocal Rank Fusion, diagnoser prompt, structured output and offline baseline); frontend/src/ (React dashboard: screens, charts, UX copy, accessibility); IEEE article draft", "Kevin Dhyanesh"],
+], [1500, 1900, 4426, 1200], size=9.5, bold_first_col=True)
 w.h2("3.4 Deployment diagram")
 w.figure(DIA + "deployment.png", 5.8,
   legend="3-D boxes are running programs (nodes). The grey frame is the team laptop. The blue frame is Docker Compose, which runs only PostgreSQL with pgvector. The yellow frame is the internet; both providers are used on their free tiers. The browser loads the page from the Vite dev server, which forwards /api calls to FastAPI. The dashed arrow means the embedding model files are loaded from disk. The offline rule-based provider runs inside the FastAPI process, so it is not drawn as a separate node.")

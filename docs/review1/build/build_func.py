@@ -4,7 +4,7 @@ clear_body(doc, keep=1)
 w = Writer(doc)
 w.p("MaintainIQ: An Evidence-Gated AI Maintenance Assistant for Industrial Air Compressors", 12, align=WD_ALIGN_PARAGRAPH.CENTER, after=2, bold=True)
 w.p("Sprint 1 Functional Document | SRM Institute of Science and Technology, B.Tech CSE (Business Systems), DSBS | Major Project 2026-27 | Review 1: 9 January 2027", 10.5, align=WD_ALIGN_PARAGRAPH.CENTER, after=2)
-w.p("Team: Nakul Raj (Product Owner), Kevin Dhyanesh (Scrum Master), Lakishayaa Kumar (data and research). Guide: [GUIDE NAME]", 10.5, align=WD_ALIGN_PARAGRAPH.CENTER, after=10)
+w.p("Team: Nakul Raj (Product Owner; Module A, data and detection), Kevin Dhyanesh (Scrum Master; Module B, trust and action), Lakishayaa Kumar (Module C, knowledge and experience). Guide: [GUIDE NAME]", 10.5, align=WD_ALIGN_PARAGRAPH.CENTER, after=10)
 
 w.h1("1. Introduction")
 w.p("MaintainIQ helps a maintenance team move from an alarm to an approved plan. It watches sensor data from an industrial air compressor, raises an alert with evidence, proposes a diagnosis in which every statement shows its proof, removes the statements it cannot prove, drafts a work order and lets a supervisor approve or reject it. Every action is written to an audit log.")
@@ -118,7 +118,7 @@ w.bullets([
   "**Cost:** zero. Only free tiers, local Ollama and open-source tools.",
   "**Deployment:** one laptop, run only for demos. Not a production system.",
   "**Architecture:** modular monolith (FastAPI, PostgreSQL with pgvector, React).",
-  "**Team:** three students; one writes all the code.",
+  "**Team:** three students; each owns one module end to end (design, code, tests, documentation and demo).",
   "**Time:** Sprint 1 is 21 December 2026 to 8 January 2027; Review 1 is on 9 January 2027.",
   "**Not yet measured (planned):** diagnosis accuracy with real language models, latency of live providers and a user study. Early warning before a failure is future work.",
   "**SDG link:** SDG 9, target 9.4. No other SDG is claimed.",

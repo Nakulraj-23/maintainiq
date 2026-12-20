@@ -46,9 +46,9 @@ fill(t.rows[5].cells[1], ["[GUIDE NAME], [DESIGNATION], [EMAIL]"]); fill(t.rows[
 fill(t.rows[6].cells[1], ["[FACULTY ADVISOR]"]); fill(t.rows[6].cells[3], ["[IF ANY]"])
 
 # ------------------------------------------------------------------ B
-team = [("Nakul Raj", "RA2311042010068", "Product Owner and lead developer (writes all code)"),
-        ("Kevin Dhyanesh", "RA2311042010014", "Scrum Master and QA (developer)"),
-        ("Lakishayaa Kumar", "RA2311042010085", "Developer: data and research")]
+team = [("Nakul Raj", "RA2311042010068", "Product Owner; developer, Module A: Data and detection"),
+        ("Kevin Dhyanesh", "RA2311042010014", "Scrum Master; developer, Module B: Trust and action"),
+        ("Lakishayaa Kumar", "RA2311042010085", "Developer, Module C: Knowledge and experience")]
 for i, (n, r, role) in enumerate(team, start=1):
     row = T[1].rows[i].cells
     fill(row[1], [n]); fill(row[2], [r]); fill(row[3], ["[EMAIL]", "[MOBILE]"]); fill(row[4], [role]); fill(row[5], ["[PHOTO]"])

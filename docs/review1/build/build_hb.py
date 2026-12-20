@@ -86,31 +86,31 @@ def fill_row(row, vals):
     for c, v in zip(row.cells, vals): fill(c, [v], 10, L)
 S1 = ("21 Dec 2026", "8 Jan 2027")
 rows1 = [
- ("Product backlog, user stories US1-US7, Sprint 1 goal", "Nakul Raj (RA2311042010068)", "Kevin Dhyanesh (RA2311042010014)"),
- ("MS Planner board, daily stand-ups in OneNote, sprint retrospective", "Kevin Dhyanesh (RA2311042010014)", "Nakul Raj, Lakishayaa Kumar"),
- ("Backend: FastAPI, login and roles, replay, database and migrations", "Nakul Raj (RA2311042010068)", "-"),
- ("Watcher: features, per-time-of-day baselines, alerts; evaluation against Isolation Forest", "Nakul Raj (RA2311042010068)", "Lakishayaa Kumar (RA2311042010085)"),
- ("Data exploration of MetroPT-3 (signals, failure events, data quality)", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj"),
- ("Failure-mode library: 11 notes and their sources", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj"),
- ("Diagnoser: hybrid retrieval and LLM router", "Nakul Raj (RA2311042010068)", "-"),
- ("Evidence gate, planner with tools, approval and audit log", "Nakul Raj (RA2311042010068)", "-"),
- ("React front end; UI wireframes", "Nakul Raj (front end); Lakishayaa Kumar (wireframes)", "Kevin Dhyanesh (usability checks)"),
- ("Automated tests (pytest), CI, functional test cases, bug records", "Kevin Dhyanesh (RA2311042010014)", "Nakul Raj"),
- ("Carbon log of test runs with CodeCarbon", "Kevin Dhyanesh (RA2311042010014)", "-"),
- ("Review 1 documents: Architecture and Functional documents", "Nakul Raj (RA2311042010068)", "Kevin Dhyanesh, Lakishayaa Kumar"),
- ("Review 1 documents: Validation Form (gaps, references), IEEE article draft start", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj"),
- ("Review 1 demo preparation (9 Jan 2027)", "Nakul Raj (RA2311042010068)", "Kevin Dhyanesh, Lakishayaa Kumar"),
+ ("Product backlog, user stories US1-US7, Sprint 1 goal (Product Owner)", "Nakul Raj (RA2311042010068)", "Kevin Dhyanesh, Lakishayaa Kumar (estimate and confirm in planning)"),
+ ("MS Planner board, daily stand-ups in OneNote, sprint retrospective (Scrum Master)", "Kevin Dhyanesh (RA2311042010014)", "Nakul Raj, Lakishayaa Kumar"),
+ ("Module A, data layer and replay: MetroPT-3 loader, synthetic fixture, ingest, sensor replay", "Nakul Raj (RA2311042010068)", "Code review: Lakishayaa Kumar"),
+ ("Module A, watcher: features, regime-aware robust z-score detector, Isolation Forest comparison, alerting", "Nakul Raj (RA2311042010068)", "Code review: Lakishayaa Kumar"),
+ ("Module A, LLM router (provider fallback, record/replay cache, call log); system integration and deployment (Docker, Alembic, CI)", "Nakul Raj (RA2311042010068)", "Code review: Lakishayaa Kumar"),
+ ("Module B, evidence gate (six checks, verdicts), planner agent and tools, work-order approval rules", "Kevin Dhyanesh (RA2311042010014)", "Code review: Nakul Raj"),
+ ("Module B, authentication and roles (bcrypt, JWT, authorization matrix) and audit log", "Kevin Dhyanesh (RA2311042010014)", "Code review: Nakul Raj"),
+ ("Module B, quality engineering: pytest suite, functional test cases, gate stress test, CodeCarbon run", "Kevin Dhyanesh (RA2311042010014)", "Code review: Nakul Raj"),
+ ("Module C, failure-mode library (11 notes, sources), chunking, embeddings, hybrid retrieval (pgvector + BM25 + RRF)", "Lakishayaa Kumar (RA2311042010085)", "Code review: Kevin Dhyanesh"),
+ ("Module C, diagnoser: prompt, structured output, offline baseline", "Lakishayaa Kumar (RA2311042010085)", "Code review: Kevin Dhyanesh"),
+ ("Module C, React dashboard: screens, charts, UX copy, accessibility", "Lakishayaa Kumar (RA2311042010085)", "Code review: Kevin Dhyanesh"),
+ ("IEEE article draft start", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj, Kevin Dhyanesh"),
+ ("Review 1 documents: each member documents their own module (Architecture, Functional, Validation Form, TRL declaration)", "All members (own module each)", "-"),
+ ("Review 1 demo (9 Jan 2027): each member presents their own module and its part of the live demo", "All members (own module each)", "-"),
 ]
 t3 = T[3]
 for i, (act, ind, joint) in enumerate(rows1):
     fill_row(t3.rows[2 + i], [S1[0], S1[1], act, ind, joint])
 rows2 = [
- ("9 Jan 2027", "2 Mar 2027", "Sprint 2 (planned): evaluate diagnoses with real language models, with and without the gate; measure live-provider latency", "Nakul Raj (RA2311042010068)", "Kevin Dhyanesh (runs and records tests)"),
- ("9 Jan 2027", "2 Mar 2027", "Sprint 2 (planned): labelled diagnosis test cases from library and MetroPT-3 failure events", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj"),
- ("9 Jan 2027", "2 Mar 2027", "Sprint 2 (planned): detector false-alert analysis (test the COVID-19 lockdown hypothesis); carbon log", "Nakul Raj (detector); Kevin Dhyanesh (carbon log)", "Lakishayaa Kumar"),
+ ("9 Jan 2027", "2 Mar 2027", "Sprint 2 (planned): evaluate diagnoses with real language models, with and without the gate; measure live-provider latency", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj (provider runs via the router, latency); Kevin Dhyanesh (gate on/off runs, test records)"),
+ ("9 Jan 2027", "2 Mar 2027", "Sprint 2 (planned): labelled diagnosis test cases from library and MetroPT-3 failure events", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj (failure events from the data layer)"),
+ ("9 Jan 2027", "2 Mar 2027", "Sprint 2 (planned): detector false-alert analysis (test the COVID-19 lockdown hypothesis); carbon log", "Nakul Raj (detector); Kevin Dhyanesh (carbon log)", "Code review: Lakishayaa Kumar (detector)"),
  ("9 Mar 2027", "20 Apr 2027", "Sprint 3 (planned): user feedback session, fixes, final evaluation", "Kevin Dhyanesh (RA2311042010014)", "Nakul Raj, Lakishayaa Kumar"),
  ("9 Mar 2027", "20 Apr 2027", "Sprint 3 (planned): IEEE-format article with measured results", "Lakishayaa Kumar (RA2311042010085)", "Nakul Raj"),
- ("28 Apr 2027", "6 May 2027", "Project report", "Nakul Raj (RA2311042010068)", "Kevin Dhyanesh, Lakishayaa Kumar"),
+ ("28 Apr 2027", "6 May 2027", "Project report", "All members (own module each)", "-"),
  ("7 May 2027", "15 May 2027", "Viva preparation and demo", "All members", "-"),
 ]
 t4 = T[4]
@@ -120,7 +120,7 @@ for i, vals in enumerate(rows2):
 # labels above the division-of-work tables and meeting tables
 paras = doc.paragraphs
 dw = [p for p in paras if p.text.strip() == "Division of work and contributors"]
-set_par_text(dw[0], "Division of work and contributors - Sprint 1 (21 Dec 2026 to 8 Jan 2027; by Scrum role)")
+set_par_text(dw[0], "Division of work and contributors - Sprint 1 (21 Dec 2026 to 8 Jan 2027; by module owner)")
 set_par_text(dw[1], "Division of work and contributors - Sprints 2 and 3 and final deliverables (plan)")
 # project title in the meeting tables
 title = "MaintainIQ: An Evidence-Gated AI Maintenance Assistant for Industrial Air Compressors"

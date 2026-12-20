@@ -131,38 +131,38 @@ CASES = [
   "1. Parse text with no JSON; parse '<think>..</think>{\"a\":1}'.\n2. Record a call, switch to replay mode, repeat the same prompt with the network blocked.",
   "First raises LLMError, second parses to {'a': 1}; the replayed call returns identical data with cached=True and no network use.",
   [p("test_invalid_json_is_a_failure"), p("test_record_then_replay")], "Supports the offline demo requirement."),
- ("US5 Evidence gate removes unsupported statements", "A statement that cites matching evidence is kept",
-  "1. Call check_claim with a pressure-fall statement citing signal:rest_drop_rate and chunk:7.",
-  "The statement is kept.", [p("test_valid_claim_passes")], "Unit test of the gate (deterministic code)."),
- ("US5 Evidence gate removes unsupported statements", "Statements with no reference or a fabricated reference are removed",
-  "1. check_claim with no refs.\n2. check_claim citing chunk:99 and a signal that does not exist.",
-  "First is removed at check 'has_ref'; second at 'ref_exists'.", [p("test_no_reference"), p("test_fabricated_reference")], ""),
- ("US5 Evidence gate removes unsupported statements", "Statements that contradict the measured direction are removed",
-  "1. Claim 'lower than normal' for a signal measured higher.\n2. Claim 'ran less of the time than normal' for a higher duty cycle.",
-  "Both removed at check 'direction'.", [p("test_wrong_direction"), p("test_more_less_direction")], ""),
- ("US5 Evidence gate removes unsupported statements", "Invented numbers are removed; numbers from the evidence are accepted",
-  "1. Claim 0.25 bar/min when the evidence says 0.0991.\n2. Claim 'ran 37% of the time' when the evidence says 0.37.",
-  "First removed at check 'numbers'; second does not fail that check.", [p("test_invented_number")], "5% tolerance on numbers."),
- ("US5 Evidence gate removes unsupported statements", "Statements not described by the cited passage are removed",
-  "1. Cite the leak checks passage for 'Replace the motor bearings and recalibrate the governor'.\n2. Cite the leak symptoms passage for a dryer-pressure finding.",
-  "First removed at check 'support'; second at check 'relevance'.", [p("test_unsupported_by_cited_passage"), p("test_irrelevant_passage_cannot_back_a_finding")], ""),
- ("US5 Evidence gate removes unsupported statements", "Verdict is supported, partial or abstain",
-  "1. Run gate() on: all statements valid; one valid finding plus one invalid check; only invalid findings; an unknown failure mode.",
-  "Verdicts: supported, partial, abstain, abstain.", [p("test_verdicts")], "'abstain' is the system's 'I don't know'."),
- ("US5 Evidence gate removes unsupported statements", "Stress test: every injected error removed, no correct statement wrongly removed",
-  "1. Run gate_stress() (hand-built case with synthetic injected errors).\n2. Compare caught with injected.",
-  "caught equals injected; correct_wrongly_removed is 0 (recorded result: 31/31 caught, 0/186 wrongly removed).", [p("test_gate_stress_catches_all_injected_errors")],
-  "Tests the checks, not any LLM. Result file: docs/results/gate_stress.json."),
- ("US6 Draft work order with bounded tools", "Plan drafts a pending work order using the three tools in order",
+ ("US5 Draft work order with bounded tools", "Plan drafts a pending work order using the three tools in order",
   "1. POST /api/diagnoses/{id}/plan as planner.\n2. Read status, tool_calls, cost and slot.",
   "HTTP 200; status pending_approval; tools check_parts_stock, find_downtime_slot, estimate_cost in that order; cost greater than 0; a downtime slot.",
   [s("plan_draft")], H),
- ("US6 Draft work order with bounded tools", "Numbers from a tool result are accepted by the gate",
+ ("US5 Draft work order with bounded tools", "Numbers from a tool result are accepted by the gate",
   "1. check_claim 'Estimated cost is 4375 INR' citing tool:estimate_cost whose result is 4375.",
   "The statement is kept.", [p("test_tool_numbers")], "Cost is recomputed by code, not trusted from the model."),
- ("US6 Draft work order with bounded tools", "Unknown alert, diagnosis or work order ids return 404",
+ ("US5 Draft work order with bounded tools", "Unknown alert, diagnosis or work order ids return 404",
   "1. POST /api/alerts/999999/diagnose.\n2. POST /api/diagnoses/999999/plan.\n3. POST /api/workorders/999999/decision.",
   "HTTP 404 for each.", [s("not_found_ids")], H),
+ ("US6 Evidence gate removes unsupported statements", "A statement that cites matching evidence is kept",
+  "1. Call check_claim with a pressure-fall statement citing signal:rest_drop_rate and chunk:7.",
+  "The statement is kept.", [p("test_valid_claim_passes")], "Unit test of the gate (deterministic code)."),
+ ("US6 Evidence gate removes unsupported statements", "Statements with no reference or a fabricated reference are removed",
+  "1. check_claim with no refs.\n2. check_claim citing chunk:99 and a signal that does not exist.",
+  "First is removed at check 'has_ref'; second at 'ref_exists'.", [p("test_no_reference"), p("test_fabricated_reference")], ""),
+ ("US6 Evidence gate removes unsupported statements", "Statements that contradict the measured direction are removed",
+  "1. Claim 'lower than normal' for a signal measured higher.\n2. Claim 'ran less of the time than normal' for a higher duty cycle.",
+  "Both removed at check 'direction'.", [p("test_wrong_direction"), p("test_more_less_direction")], ""),
+ ("US6 Evidence gate removes unsupported statements", "Invented numbers are removed; numbers from the evidence are accepted",
+  "1. Claim 0.25 bar/min when the evidence says 0.0991.\n2. Claim 'ran 37% of the time' when the evidence says 0.37.",
+  "First removed at check 'numbers'; second does not fail that check.", [p("test_invented_number")], "5% tolerance on numbers."),
+ ("US6 Evidence gate removes unsupported statements", "Statements not described by the cited passage are removed",
+  "1. Cite the leak checks passage for 'Replace the motor bearings and recalibrate the governor'.\n2. Cite the leak symptoms passage for a dryer-pressure finding.",
+  "First removed at check 'support'; second at check 'relevance'.", [p("test_unsupported_by_cited_passage"), p("test_irrelevant_passage_cannot_back_a_finding")], ""),
+ ("US6 Evidence gate removes unsupported statements", "Verdict is supported, partial or abstain",
+  "1. Run gate() on: all statements valid; one valid finding plus one invalid check; only invalid findings; an unknown failure mode.",
+  "Verdicts: supported, partial, abstain, abstain.", [p("test_verdicts")], "'abstain' is the system's 'I don't know'."),
+ ("US6 Evidence gate removes unsupported statements", "Stress test: every injected error removed, no correct statement wrongly removed",
+  "1. Run gate_stress() (hand-built case with synthetic injected errors).\n2. Compare caught with injected.",
+  "caught equals injected; correct_wrongly_removed is 0 (recorded result: 31/31 caught, 0/186 wrongly removed).", [p("test_gate_stress_catches_all_injected_errors")],
+  "Tests the checks, not any LLM. Result file: docs/results/gate_stress.json."),
  ("US7 Supervisor approval and audit log", "Rejection needs a reason; with a reason the work order is rejected",
   "1. Planner drafts a work order.\n2. Supervisor POSTs decision approve=false with a blank note.\n3. Repeat with note 'Wait for next shutdown'.",
   "Blank note returns 422; with a note HTTP 200 and status 'rejected', decided_by supervisor.", [s("reject_path")], H),
@@ -234,6 +234,8 @@ ws["D3"].value = "MaintainIQ - Functional Test Cases (Review 1, Sprint 1)"
 ws["H4"].value = "More Information"
 ws["I4"].value = "Evidence (pytest test / script check)"
 ws["I4"]._style = copy(ws["H4"]._style)
+ws["J4"].value = "Owner (module owner of the feature tested)"
+ws["J4"]._style = copy(ws["H4"]._style)
 ws["B1"].value = (f"Test run {RUN_DATE}: full pytest suite (backend/tests) = {PYTEST_LINE}. "
                   f"Script scripts/functional_checks.py = {sum(v['status']=='Pass' for v in SCR.values())} of {len(SCR)} checks passed.")
 ws["B1"].font = Font(name=TNR, size=11, bold=True)
@@ -242,10 +244,11 @@ ws["B2"].value = ("All results are from real execution on the TEST database (mai
                   "Cloud Linux container, not yet re-run on the team's Mac.")
 ws["B2"].font = Font(name=TNR, size=10, italic=True)
 for rr in (1, 2):
-    ws.merge_cells(f"B{rr}:I{rr}")
+    ws.merge_cells(f"B{rr}:J{rr}")
     ws[f"B{rr}"].alignment = Alignment(wrap_text=True, vertical="top")
     ws.row_dimensions[rr].height = 34
 ws.column_dimensions["I"].width = 36
+ws.column_dimensions["J"].width = 20
 ws.column_dimensions["B"].width = 26
 ws.column_dimensions["C"].width = 30
 ws.column_dimensions["D"].width = 46
@@ -253,12 +256,16 @@ ws.column_dimensions["E"].width = 40
 ws.column_dimensions["F"].width = 62
 ws.column_dimensions["H"].width = 40
 widths = {c: ws.column_dimensions[c].width for c in "BCDEFGHI"}
+# Module owner of each tested feature, in CASES order (A = Nakul, B = Kevin, C = Lakishayaa).
+TC_OWNER = (["Kevin"] * 3 + ["Nakul"] * 4 + ["Nakul"] * 5 + ["Lakishayaa"] * 2 + ["Nakul"] * 2
+            + ["Kevin"] * 7 + ["Kevin"] * 3 + ["Kevin"] * 4)
+assert len(TC_OWNER) == len(CASES), (len(TC_OWNER), len(CASES))
 GREEN, RED = PatternFill("solid", fgColor="C6EFCE"), PatternFill("solid", fgColor="FFC7CE")
 for i, (case, (actual, status)) in enumerate(zip(CASES, EVAL)):
     r = 5 + i
     feat, tc, steps, exp, checks, notes = case
     ev = "\n".join(f"pytest: {k}" if kd == "pytest" else f"scripts/functional_checks.py: {k}" for kd, k in checks)
-    vals = {"B": feat, "C": f"TC-{i+1:02d} {tc}", "D": steps, "E": exp, "F": actual, "G": status, "H": notes, "I": ev}
+    vals = {"B": feat, "C": f"TC-{i+1:02d} {tc}", "D": steps, "E": exp, "F": actual, "G": status, "H": notes, "I": ev, "J": TC_OWNER[i]}
     for c, v in vals.items():
         cell = ws[f"{c}{r}"]
         cell.value = v
@@ -282,7 +289,7 @@ for j, h in enumerate(["User story", "Test cases", "Pass", "Fail", "Pass rate"])
     c.font = Font(name=TNR, size=11, bold=True)
     c.fill = copy(ws["B4"].fill)
     c.border = BOX
-STORIES = ["US1", "US2", "US3", "US4", "US5", "US6", "US7"]
+STORIES = ["US1", "US2", "US3", "US4", "US6", "US5", "US7"]
 for k, us in enumerate(STORIES):
     r = 5 + k
     sm[f"B{r}"].value = us
@@ -384,46 +391,47 @@ GWT = lambda *t: "\n".join(f"{i+1}. {x}" for i, x in enumerate(t))
 BACKLOG = [
  ("US1", "As a maintenance planner or supervisor, I want to sign in and have my role limit what I can do, so that only authorised people can draft or approve work.",
   GWT("Given valid credentials, When I sign in, Then I receive a session token with my role.", "Given a wrong password or no token, When I call any protected endpoint, Then access is refused (401).", "Given I am a planner, When I try to approve a work order, Then it is refused (403)."),
-  "Must", 3, "Sprint 1", story_status("US1"), "Nakul"),
+  "Must", 3, "Sprint 1", story_status("US1"), "Kevin (login screen: Lakishayaa)"),
  ("US2", "As a planner, I want to replay real sensor history as if it were live, so that I can see plant status without seeing the future.",
   GWT("Given the replay is prepared, When I step forward by N hours, Then plant time advances by exactly N hours.", "Given plant time, When I view readings and anomaly scores, Then nothing later than plant time is shown.", "Given an invalid step size, When I submit it, Then it is rejected (422)."),
-  "Must", 5, "Sprint 1", story_status("US2"), "Nakul"),
+  "Must", 5, "Sprint 1", story_status("US2"), "Nakul (dashboard part: Lakishayaa)"),
  ("US3", "As a planner, I want the Watcher to open an alert with evidence of what changed, so that I know which signals are unusual and by how much.",
   GWT("Given 2 consecutive unusual hourly windows, When replay reaches them, Then exactly one alert opens and an audit event is written.", "Given an alert, When I open it, Then I see each signal's observed value, normal value and direction.", "Given an unknown alert id, When I request it, Then I get 404."),
   "Must", 8, "Sprint 1", story_status("US3"), "Nakul"),
  ("US4", "As a planner, I want a diagnosis drawn from the failure-mode library, so that I get likely causes, checks and repair actions with their sources.",
   GWT("Given an alert, When I request a diagnosis, Then the system retrieves library passages and returns a failure mode with cited statements.", "Given a model provider is down, When a diagnosis is requested, Then the router falls back to the next provider and logs every call.", "Given the same prompt in replay mode, Then the stored answer is used without network."),
-  "Must", 8, "Sprint 1", story_status("US4"), "Nakul"),
- ("US5", "As a supervisor, I want every AI statement checked against its evidence, so that unsupported statements are removed and I can see why.",
-  GWT("Given a statement with no citation, a fabricated citation, a wrong direction or an invented number, When the gate runs, Then it is removed with the reason.", "Given a statement backed by its evidence, Then it is kept.", "Given no statement survives, Then the verdict is 'abstain' (I don't know)."),
-  "Must", 8, "Sprint 1", story_status("US5"), "Nakul"),
- ("US6", "As a planner, I want a draft work order with parts, downtime window and cost, so that the fix can be scheduled quickly.",
+  "Must", 8, "Sprint 1", story_status("US4"), "Lakishayaa (LLM router: Nakul)"),
+ ("US5", "As a planner, I want a draft work order with parts, downtime window and cost, so that the fix can be scheduled quickly.",
   GWT("Given a diagnosis, When I request a plan, Then a work order is drafted with status pending_approval.", "Given the plan, Then it records which tools were called (parts stock, downtime slot, cost) and cost is recomputed by code.", "Given an unknown diagnosis id, Then I get 404."),
-  "Must", 5, "Sprint 1", story_status("US6"), "Nakul"),
+  "Must", 5, "Sprint 1", story_status("US5"), "Kevin (work-order screen: Lakishayaa)"),
+("US6", "As a supervisor, I want every AI statement checked against its evidence, so that unsupported statements are removed and I can see why.",
+  GWT("Given a statement with no citation, a fabricated citation, a wrong direction or an invented number, When the gate runs, Then it is removed with the reason.", "Given a statement backed by its evidence, Then it is kept.", "Given no statement survives, Then the verdict is 'abstain' (I don't know)."),
+  "Must", 8, "Sprint 1", story_status("US6"), "Kevin (verdict screen: Lakishayaa)"),
+ 
  ("US7", "As a supervisor, I want to approve or reject work orders and see an audit log, so that every decision is accountable.",
   GWT("Given a pending work order drafted by someone else, When I approve, Then it is approved and the downtime slot is booked.", "Given I reject, When I give no reason, Then it is refused; with a reason, it is rejected and recorded.", "Given any action, Then it appears in the audit log, which the app never edits."),
-  "Must", 5, "Sprint 1", story_status("US7"), "Nakul"),
+  "Must", 5, "Sprint 1", story_status("US7"), "Kevin (UI part: Lakishayaa)"),
  ("US8", "As a maintenance planner, I want alerts to appear before a failure, so that I can act while the machine still runs.",
   GWT("Given the real MetroPT-3 failures, When the detector is evaluated, Then lead time before each failure is reported.", "Given a change to the detector, When re-evaluated, Then caught failures and false alerts per week are reported next to the baseline.", "Given the results, Then they are saved in docs/results and any target is stated as [target to be agreed]."),
   "Should", 8, "Sprint 2", "To do", "Nakul"),
  ("US9", "As a team member, I want an evaluation set for diagnoses with live LLMs, so that we can measure diagnosis accuracy instead of assuming it.",
   GWT("Given a set of alerts with a known failure mode, When each live provider diagnoses them, Then accuracy, latency and gate removals are recorded.", "Given the offline provider, Then it is reported as a separate baseline.", "Given the results, Then the method and limits are written down."),
-  "Must", 8, "Sprint 2", "To do", "Nakul (build); Kevin (run and record)"),
+  "Must", 8, "Sprint 2", "To do", "Lakishayaa (evaluation set); Nakul (provider runs via the router)"),
  ("US10", "As a supervisor, I want to export a work order as a PDF, so that I can print or share it with the crew.",
   GWT("Given an approved work order, When I choose export, Then a PDF is downloaded with parts, slot, cost and approver.", "Given a pending work order, Then the PDF is marked as not approved.", "Given the export, Then the action is written to the audit log."),
-  "Could", 3, "Sprint 3", "To do", "Nakul"),
+  "Could", 3, "Sprint 3", "To do", "Kevin (PDF export); Lakishayaa (export button)"),
  ("US11", "As a planner, I want to be notified when a new alert opens, so that I do not have to keep the page open.",
   GWT("Given a new alert opens, When I am signed in, Then I see a notification in the app.", "Given I open the notification, Then I land on that alert.", "Given the notification channel is unavailable, Then alerts are still listed in the app."),
-  "Should", 5, "Sprint 3", "To do", "Nakul"),
+  "Should", 5, "Sprint 3", "To do", "Lakishayaa (notification UI); Nakul (alert trigger)"),
  ("US12", "As a maintenance manager, I want to monitor more than one compressor, so that the tool covers a whole plant.",
   GWT("Given two assets, When I choose one, Then readings, alerts and work orders show only that asset.", "Given each asset, Then it has its own trained Watcher model.", "Given one asset has no data, Then the other still works."),
-  "Could", 8, "Sprint 3", "To do", "Nakul"),
+  "Could", 8, "Sprint 3", "To do", "Nakul (data and detector); Lakishayaa (asset selector)"),
  ("US13", "As a team member, I want a model drift report, so that we know when the detector's idea of normal needs retraining.",
   GWT("Given replayed data, When I open the report, Then it compares recent feature values with the training period.", "Given a feature has moved beyond a set limit [limit to be agreed], Then it is flagged.", "Given the report, Then it is saved with the date and model version."),
-  "Should", 5, "Sprint 3", "To do", "Nakul"),
+  "Should", 5, "Sprint 3", "To do", "Nakul (detector); Lakishayaa (report screen)"),
  ("US14", "As a user with accessibility needs, I want the screens to work with keyboard and screen reader and have enough contrast, so that I can use the tool.",
   GWT("Given any screen, When I use only the keyboard, Then I can reach every control.", "Given the screens, When checked with an accessibility tool, Then findings are listed and fixed or recorded.", "Given charts, Then key values are also available as text."),
-  "Should", 5, "Sprint 3", "To do", "Nakul (build); Kevin (test)"),
+  "Should", 5, "Sprint 3", "To do", "Lakishayaa (build); Kevin (test)"),
  ("US15", "As a new team member, I want to start the whole system with one command, so that setup does not take a day.",
   GWT("Given a clean machine with Docker, When I run one command, Then database, backend and frontend start.", "Given the first start, Then demo data is prepared without manual steps.", "Given the README, Then it lists the command and how to stop."),
   "Should", 5, "Sprint 2", "To do", "Nakul"),
@@ -432,37 +440,45 @@ BACKLOG = [
   "Must", 5, "Sprint 2", "To do", "Lakishayaa"),
  ("US17", "As a team member, I want to test why false alerts appear after March 2020, so that we know whether operations changed or the detector is weak.",
   GWT("Given the false alerts on real MetroPT-3, When compared with operating patterns, Then the findings are written up, including if the hypothesis is not supported.", "Given a candidate fix, When re-evaluated, Then false alerts per week and caught failures are reported.", "Given the work, Then it is described as a test of a hypothesis, not as a result, until evidence exists."),
-  "Should", 5, "Sprint 2", "To do", "Lakishayaa (data exploration); Nakul (detector)"),
+  "Should", 5, "Sprint 2", "To do", "Nakul"),
 ]
-S1 = [  # story, task, assignee, est hours, status
- ("US1", "Login, JWT with role claims, role checks", "Nakul", 4, "Done"),
+TODO_UI = "To do - React screen exists in the repo; owner to review, test and document"
+S1 = [  # story, task, assignee (= owner of the module the task belongs to), est hours, status
+ ("US1", "Login, bcrypt passwords, JWT with role claims, role checks (Module B)", "Kevin", 4, "Done"),
  ("US1", "Test cases for login and roles (run and record)", "Kevin", 2, "Draft prepared - Kevin to re-run and sign off"),
- ("US2", "Replay engine with plant-time cursor and step API", "Nakul", 6, "Done"),
+ ("US1", "Login screen (React) and its UX copy", "Lakishayaa", 1, TODO_UI),
+ ("US2", "Replay engine with plant-time cursor and step API (Module A)", "Nakul", 6, "Done"),
  ("US2", "Readings and scores endpoints bounded by plant time", "Nakul", 3, "Done"),
- ("US2", "Live screen wireframe", "Lakishayaa", 3, "To do"),
+ ("US2", "Live dashboard screen: wireframe, sensor and score charts (React)", "Lakishayaa", 3, TODO_UI),
  ("US3", "Windowing and 10 features, regime robust-z detector, Isolation Forest comparison", "Nakul", 12, "Done"),
  ("US3", "Alert opening with evidence and audit event", "Nakul", 4, "Done"),
- ("US3", "Explore real MetroPT-3 data and failure labels", "Lakishayaa", 6, "To do"),
- ("US4", "Failure-mode library loader, embeddings and hybrid retrieval (pgvector + BM25 + RRF)", "Nakul", 10, "Done"),
- ("US4", "LLM router with fallback, logging and record/replay", "Nakul", 8, "Done"),
- ("US4", "Diagnoser: prompt, JSON output and gate wiring", "Nakul", 6, "BUILT_DIAG"),
- ("US4", "Add public sources to the 11 failure-mode notes", "Lakishayaa", 6, "To do"),
- ("US5", "Evidence gate (6 checks) and verdicts", "Nakul", 10, "Done"),
- ("US5", "Gate stress test", "Nakul", 3, "Done"),
- ("US5", "Run gate tests and record results", "Kevin", 2, "Draft prepared - Kevin to re-run and sign off"),
- ("US6", "Planner with bounded tool calling (parts, slot, cost)", "Nakul", 8, "BUILT_PLAN"),
- ("US6", "Work order screen wireframe", "Lakishayaa", 3, "To do"),
- ("US7", "Approval, rejection with reason, audit log", "Nakul", 5, "Done"),
- ("US7", "Run full API flow tests and record results", "Kevin", 2, "Draft prepared - Kevin to re-run and sign off"),
+ ("US3", "Explore real MetroPT-3 data and failure labels (data layer)", "Nakul", 6, "To do"),
+ ("US4", "Failure-mode library loader, embeddings and hybrid retrieval (pgvector + BM25 + RRF) (Module C)", "Lakishayaa", 10, "Done"),
+ ("US4", "LLM router with fallback, logging and record/replay (Module A)", "Nakul", 8, "Done"),
+ ("US4", "Diagnoser: prompt, JSON output and gate wiring", "Lakishayaa", 6, "BUILT_DIAG"),
+ ("US4", "Add public sources to the 11 failure-mode notes", "Lakishayaa", 5, "To do"),
+ ("US5", "Planner with bounded tool calling (parts, slot, cost)", "Kevin", 8, "BUILT_PLAN"),
+ ("US5", "Work order screen (React) and wireframe", "Lakishayaa", 3, TODO_UI),
+ ("US6", "Evidence gate (6 checks) and verdicts (Module B)", "Kevin", 10, "Done"),
+ ("US6", "Gate stress test", "Kevin", 3, "Done"),
+ ("US6", "Run gate tests and record results", "Kevin", 1, "Draft prepared - Kevin to re-run and sign off"),
+ ("US6", "Diagnosis screen: verdict, kept and removed statements (React)", "Lakishayaa", 1, TODO_UI),
+ ("US7", "Approval, rejection with reason, audit log", "Kevin", 5, "Done"),
+ ("US7", "Run full API flow tests and record results", "Kevin", 1, "Draft prepared - Kevin to re-run and sign off"),
+ ("US7", "Approve/reject and audit log screens (React)", "Lakishayaa", 2, TODO_UI),
  ("Team", "Set up MS Planner board and enter this backlog", "Kevin", 2, "To do"),
  ("Team", "Daily stand-ups in OneNote (entries start at the first real stand-up)", "Kevin", 1, "To do"),
  ("Team", "Carbon log: first run recorded 20 Dec 2026 (cloud); re-run on Mac", "Kevin", 1, "In progress"),
  ("Team", "Sprint 1 retrospective (template drafted)", "Kevin", 1, "To do"),
  ("Team", "IEEE article draft", "Lakishayaa", 8, "To do"),
- ("Team", "Review 1 presentation and demo", "Nakul", 4, "To do"),
+ ("Team", "Review 1 demo: data and detection part (Module A)", "Nakul", 1, "To do"),
+ ("Team", "Review 1 demo: trust and action part (Module B)", "Kevin", 1, "To do"),
+ ("Team", "Review 1 demo: knowledge and experience part (Module C) and dashboard", "Lakishayaa", 1, "To do"),
 ]
+REVIEWER = {"Nakul": "Lakishayaa", "Kevin": "Nakul", "Lakishayaa": "Kevin"}  # code-review pairings
 S1 = [(u, t, a, h, ("Done" if SCR[{"BUILT_DIAG": "diagnose_plan", "BUILT_PLAN": "plan_draft"}[st]]["status"] == "Pass" else "Built; its test case is failing (see Functional Test Cases)") if st.startswith("BUILT") else st)
       for u, t, a, h, st in S1]
+S1 = [(u, t, a, h, st, ("-" if u == "Team" else REVIEWER[a])) for u, t, a, h, st in S1]
 REL = [
  ("Sprint 1", date(2026, 12, 21), date(2027, 1, 8), "Core pipeline working on a laptop (TRL 3): replay, Watcher, Diagnoser, evidence gate, Planner, approval, audit; tests, test cases, carbon log", "Review 1: 9 Jan 2027"),
  ("Sprint 2", date(2027, 1, 12), date(2027, 2, 27), "Measure and improve: early-warning detector, live LLM evaluation set, library sources, false-alert investigation, one-command Docker start", "Review 2: 2-9 Mar 2027"),
@@ -487,11 +503,13 @@ ws.title = "Product Backlog"
 ws["A1"].value = "MaintainIQ - Product Backlog (for MS Planner entry)"
 ws["A1"].font = Font(name=TNR, size=14, bold=True)
 ws["A2"].value = (f"Status as of {RUN_DATE}: 'Done' only where every linked test case passed (see MaintainIQ_Functional_Test_Cases.xlsx). "
-                  "Story points are the Product Owner's draft estimates (Fibonacci) for the team to confirm in planning. US1-US7 are the working Sprint 1 story set; US8-US17 are proposed.")
+                  "Story points are the Product Owner's draft estimates (Fibonacci) for the team to confirm in planning. US1-US7 are the working Sprint 1 story set; US8-US17 are proposed. "
+                  "Owner = the person who owns that story's module (design, code ownership, tests, documentation and demo); the name in brackets owns the shared part. "
+                  "Columns I-K split the Sprint 1 points by ownership share (totals unchanged).")
 ws["A2"].font = Font(name=TNR, size=10, italic=True)
 ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
 ws.merge_cells("A2:H2")
-ws.row_dimensions[2].height = 42
+ws.row_dimensions[2].height = 70
 cols = ["ID", "User story", "Acceptance criteria (Given / When / Then)", "MoSCoW priority", "Story points", "Sprint", "Status", "Owner"]
 header(ws, 4, cols)
 wid = [8, 52, 70, 12, 10, 11, 24, 24]
@@ -505,27 +523,50 @@ for i, row in enumerate(BACKLOG):
         c.alignment = Alignment(wrap_text=True, vertical="top", horizontal="center" if j in (0, 3, 4, 5) else "left")
     ws.row_dimensions[r].height = est_height([(row[1], wid[1]), (row[2], wid[2]), (row[6], wid[6]), (row[7], wid[7])])
 last = 4 + len(BACKLOG)
+# Sprint 1 points split by ownership share (sums equal the story points in column E)
+SPLIT = {"US1": (0, 2, 1), "US2": (3, 0, 2), "US3": (8, 0, 0), "US4": (3, 0, 5), "US6": (0, 7, 1), "US5": (0, 3, 2), "US7": (0, 2, 3)}
+for j, nm in enumerate(["Points: Nakul", "Points: Kevin", "Points: Lakishayaa"]):
+    ws.column_dimensions[chr(73 + j)].width = 13
+header(ws, 4, cols + ["Points: Nakul", "Points: Kevin", "Points: Lakishayaa"])
+for i, row in enumerate(BACKLOG):
+    if row[0] in SPLIT:
+        assert sum(SPLIT[row[0]]) == row[4], row[0]
+        for j, v in enumerate(SPLIT[row[0]]):
+            c = ws.cell(row=5 + i, column=9 + j, value=v)
+            c.font, c.border = BF, BOX
+            c.alignment = Alignment(vertical="top", horizontal="center")
 ws.freeze_panes = "A5"
 ws.cell(row=last + 2, column=2, value="Total story points").font = Font(name=TNR, size=11, bold=True)
 c = ws.cell(row=last + 2, column=5, value=f"=SUM(E5:E{last})")
 c.font = Font(name=TNR, size=11, bold=True)
+ws.cell(row=last + 3, column=2, value="Sprint 1 points by owner (US1-US7)").font = Font(name=TNR, size=11, bold=True)
+for j in range(3):
+    col = chr(73 + j)
+    cc = ws.cell(row=last + 3, column=9 + j, value=f"=SUM({col}5:{col}11)")
+    cc.font = Font(name=TNR, size=11, bold=True)
+    cc.alignment = Alignment(horizontal="center")
 BL_LAST = last
 
 # sheet 2
 w2 = wb.create_sheet("Sprint 1 Backlog")
 w2["A1"].value = "Sprint 1 Backlog (21 Dec 2026 - 8 Jan 2027)"
 w2["A1"].font = Font(name=TNR, size=14, bold=True)
-w2["A2"].value = "Hours are planning estimates, not logged time. Assignees follow the Scrum roles. Status reflects real test results as of " + RUN_DATE + "."
+w2["A2"].value = ("Hours are planning estimates, not logged time. Each task goes to the owner of the module it belongs to: Nakul = Module A (data and detection), "
+                  "Kevin = Module B (trust and action), Lakishayaa = Module C (knowledge and experience). Assignee shows ownership, not a record of who typed the code. "
+                  "Code review pairings: Nakul reviews Kevin's module, Kevin reviews Lakishayaa's, Lakishayaa reviews Nakul's. Status reflects real test results as of " + RUN_DATE + ".")
+w2["A2"].alignment = Alignment(wrap_text=True, vertical="top")
+w2.merge_cells("A2:F2")
+w2.row_dimensions[2].height = 58
 w2["A2"].font = Font(name=TNR, size=10, italic=True)
-header(w2, 4, ["Story", "Task", "Assignee", "Estimate (hours)", "Status"])
-for j, w in enumerate([9, 70, 14, 16, 42]):
+header(w2, 4, ["Story", "Task", "Assignee", "Estimate (hours)", "Status", "Code reviewer"])
+for j, w in enumerate([9, 70, 14, 16, 42, 15]):
     w2.column_dimensions[chr(65 + j)].width = w
 for i, row in enumerate(S1):
     r = 5 + i
     for j, v in enumerate(row):
         c = w2.cell(row=r, column=1 + j, value=v)
         c.font, c.border = BF, BOX
-        c.alignment = Alignment(wrap_text=True, vertical="top", horizontal="center" if j in (0, 2, 3) else "left")
+        c.alignment = Alignment(wrap_text=True, vertical="top", horizontal="center" if j in (0, 2, 3, 5) else "left")
     w2.row_dimensions[r].height = est_height([(row[1], 70), (row[4], 42)])
 l2 = 4 + len(S1)
 w2.freeze_panes = "A5"
