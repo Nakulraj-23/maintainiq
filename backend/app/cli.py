@@ -147,6 +147,8 @@ def evaluate_llm(args) -> None:
     db = SessionLocal()
     result, path = run_llm_eval(db, max_alerts=args.max_alerts)
     print_summary(result, path)
+    from app.llm_eval import write_label_sheet
+    print(f"Label sheet: {write_label_sheet(result, path)}")
     print("The replay was reset, so the demo starts from the beginning.")
 
 

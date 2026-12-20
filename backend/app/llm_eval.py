@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.config import REPO_DIR, get_settings
 from app.knowledge.diagnoser import diagnose
-from app.models import Asset
+from app.models import Asset, DocChunk
 from app.replay import current_run, start_run, step_until_alert
 from app.watcher.service import active_model
 
@@ -48,7 +48,30 @@ def reset_replay(db: Session) -> Asset:
     return asset
 
 
-def _row(alert, d) -> dict:
+def _removed_detail(db: Session, alert, g: dict) -> list[dict]:
+    """Each removed statement with the passages and sensor facts it cited, so a person can judge the removal."""
+    ev = {e.get("feature"): e for e in (alert.evidence.get("signals") if isinstance(alert.evidence, dict)
+                                        else alert.evidence) or [] if isinstance(e, dict)}
+    out = []
+    for r in g["removed"]:
+        cited = []
+        for ref in r["refs"]:
+            kind, _, val = str(ref).partition(":")
+            if kind == "chunk" and val.isdigit():
+                c = db.get(DocChunk, int(val))
+                cited.append({"ref": ref, "text": f"{c.doc_title} / {c.section}: {c.text}" if c else "(missing)"})
+            elif kind == "signal":
+                e = ev.get(val)
+                cited.append({"ref": ref, "text": (f"{e['label']} {e['direction']} than normal: observed "
+                                                   f"{e['observed']:.3g}, normal {e['normal']:.3g}") if e else "(missing)"})
+            else:
+                cited.append({"ref": ref, "text": ""})
+        out.append({"kind": r["kind"], "text": r["text"], "check": r["check"], "reason": r["reason"],
+                    "support": r["support"], "cited": cited, "label": "", "label_note": ""})
+    return out
+
+
+def _row(alert, d, db: Session | None = None) -> dict:
     g = d.gated
     return {
         "alert_id": alert.id, "alert_start": alert.start_ts.isoformat(),
@@ -56,6 +79,9 @@ def _row(alert, d) -> dict:
         "statements_total": g["counts"]["total"], "statements_kept": g["counts"]["kept"],
         "statements_removed": g["counts"]["removed"],
         "failed_checks": [r["check"] for r in g["removed"]],
+        "failure_mode": g.get("failure_mode"),
+        # label each removed statement "correct" or "wrong" (hand-labelling, see write_label_sheet)
+        "removed": _removed_detail(db, alert, g) if db is not None else [],
     }
 
 
@@ -96,7 +122,7 @@ def run_llm_eval(db: Session, *, configured: list[str] | None = None, max_alerts
                 break
             for rows, providers in ((real_rows, configured), (offline_rows, ["offline"])):
                 d = diagnose(db, alert, actor="evaluate-llm", providers=providers)
-                rows.append(_row(alert, d))
+                rows.append(_row(alert, d, db))
             say(f"  alert {alert.id}: {real_rows[-1]['provider']} answered in {real_rows[-1]['latency_ms']} ms, "
                 f"verdict {real_rows[-1]['verdict']}, {real_rows[-1]['statements_removed']} of "
                 f"{real_rows[-1]['statements_total']} statements removed")
@@ -116,6 +142,27 @@ def run_llm_eval(db: Session, *, configured: list[str] | None = None, max_alerts
     path = out_dir / f"llm_eval_{today.isoformat()}.json"
     path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result, path
+
+
+def write_label_sheet(result: dict, path: Path) -> Path:
+    """Markdown sheet listing every statement the real AI wrote that the fact check removed, to label by hand.
+
+    Fill in `Label:` with CORRECT removal (the statement really was unsupported or wrong) or WRONG removal
+    (the statement was fine and the check was too strict). Precision of the check = CORRECT / all removed.
+    """
+    lines = ["# Removed statements to label", "",
+             "For each one write `Label: CORRECT` (it deserved removal) or `Label: WRONG` (it was fine).", ""]
+    n = 0
+    for a in result["configured"]["alerts"]:
+        for r in a.get("removed", []):
+            n += 1
+            lines += [f"## {n}. Alert {a['alert_id']} ({a['provider']}), {r['kind']}, removed by `{r['check']}`", "",
+                      f"- Claim: {r['text']}", f"- Why removed: {r['reason']}"]
+            lines += [f"- Cited {c['ref']}: {c['text']}" for c in r["cited"]]
+            lines += ["", "Label: ", "Note: ", ""]
+    out = path.with_suffix(".labels.md")
+    out.write_text("\n".join(lines), encoding="utf-8")
+    return out
 
 
 def _secs(ms: int) -> str:

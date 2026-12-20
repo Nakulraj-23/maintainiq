@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 from app.knowledge.library import alert_query, search
 from app.llm.router import complete_json, register_offline
 from app.models import Alert, AuditEvent, Diagnosis, DocChunk
-from app.planner.gate import Allowed, gate
+from app.planner.gate import Allowed, check_claim, gate
 
 CANDIDATE_DOCS = 3
 # Units as they read in a sentence (the stored unit names are short codes).
@@ -107,7 +107,10 @@ def offline_diagnose(ctx: dict) -> dict:
         text = (f"{e['label']} is {e['direction']} than normal "
                 f"({e['observed']:.3g} vs {e['normal']:.3g} {unit}).")
         refs = [f"signal:{e['feature']}"] + ([f"chunk:{sym['id']}"] if sym else [])
-        findings.append({"text": text, "refs": refs})
+        # Write only what the picked note backs. Which note is picked depends on the embedder, so without this
+        # the same alert lost different statements on different machines (found 21 Dec, tests/test_embedder_parity).
+        if check_claim("findings", text, refs, allowed_for(ctx)).kept:
+            findings.append({"text": text, "refs": refs})
     out = {"failure_mode": slug, "findings": findings, "checks": [], "actions": []}
     for name, key in (("checks", "checks"), ("actions", "repair actions")):
         p = sec.get(key)

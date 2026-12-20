@@ -7,7 +7,7 @@ import pytest
 from app.data.ingest import ingest
 from app.data.metropt import load_dataset
 from app.knowledge.library import index_library
-from app.llm_eval import configured_online, print_summary, run_llm_eval
+from app.llm_eval import configured_online, print_summary, run_llm_eval, write_label_sheet
 from app.models import Alert
 from app.replay import current_run, start_run
 from app.seed import seed_parts, seed_slots, seed_users
@@ -56,6 +56,12 @@ def test_evaluate_llm_offline_writes_expected_json(seeded, tmp_path):
     # The demo state is left clean: no alerts, replay back at the start.
     assert seeded.query(Alert).count() == 0
     assert current_run(seeded, 1).cursor_ts == datetime(2026, 1, 15)
+    for row in on_disk["configured"]["alerts"]:
+        assert len(row["removed"]) == row["statements_removed"]
+        for r in row["removed"]:
+            assert {"text", "check", "reason", "cited", "label"} <= set(r)
+    sheet = write_label_sheet(result, path)
+    assert "Label:" in sheet.read_text() or result["configured"]["summary"]["statements_removed"] == 0
     out: list[str] = []
     print_summary(result, path, say=out.append)
     assert any("Removed by the fact check" in ln for ln in out)
