@@ -97,8 +97,10 @@ def status(db: Session = Depends(get_db), user: User = Depends(current_user)) ->
     asset = _asset(db)
     run = _run(db, asset)
     m = active_model(db, asset.id)
+    last = db.scalar(select(Diagnosis).order_by(Diagnosis.id.desc()))
     return {
         "asset": {"id": asset.id, "code": asset.code, "name": asset.name, "data_source": asset.data_source},
+        "last_diagnosis": {"provider": last.provider, "model": last.model, "alert_id": last.alert_id} if last else None,
         "replay": {"start": run.start_ts.isoformat(), "end": run.end_ts.isoformat(),
                    "cursor": run.cursor_ts.isoformat(), "status": run.status},
         "watcher": {"threshold": round(m.threshold, 3) if m else None,

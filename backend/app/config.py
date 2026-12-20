@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_model: str = "openai/gpt-oss-120b"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash"
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3:4b"
     llm_timeout_s: float = 45.0

@@ -116,7 +116,9 @@ def test_alert_list_and_detail_carry_what_the_ui_needs(client):
     aid = r["alerts"][0]["id"]
     row = next(a for a in client.get("/api/alerts", headers=h).json() if a["id"] == aid)
     assert row["verdict"] is None and row["work_order"] is None
+    assert client.get("/api/status", headers=h).json()["last_diagnosis"] is None
     d = client.post(f"/api/alerts/{aid}/diagnose", headers=h).json()
+    assert client.get("/api/status", headers=h).json()["last_diagnosis"]["provider"] == d["provider"]
     # every passage the model was shown is included, so a citation chip can open it
     assert d["passages"] and set(d["passages"]) == {str(i) for i in d["retrieved"]["passage_ids"]}
     cited = {int(x.split(":")[1]) for k in d["gated"]["kept"] for x in k["refs"] if x.startswith("chunk:")}

@@ -69,6 +69,63 @@ def reset(args) -> None:
     print(f"Replay reset to {m.trained_to}")
 
 
+def doctor(args) -> None:
+    """Pre-demo check: prints OK / FIX for everything the demo depends on."""
+    import httpx
+    from sqlalchemy import func, select
+
+    from app.config import REPO_DIR
+    from app.models import DocChunk, SensorReading, User
+    from app.replay import current_run
+    from app.watcher.service import active_model
+
+    s = get_settings()
+    bad = 0
+
+    def line(ok: bool, what: str, fix: str = "") -> None:
+        nonlocal bad
+        bad += 0 if ok else 1
+        print(f"  {'OK ' if ok else 'FIX'}  {what}" + ("" if ok else f"  ->  {fix}"))
+
+    print("MaintainIQ pre-demo check")
+    try:
+        db = SessionLocal()
+        db.execute(text("SELECT 1"))
+        line(True, "Database reachable")
+    except Exception as exc:  # noqa: BLE001
+        line(False, f"Database reachable ({exc.__class__.__name__})", "brew services restart postgresql@18")
+        print(f"\n{bad} problem(s).")
+        return
+    asset = db.query(Asset).first()
+    n = db.scalar(select(func.count()).select_from(SensorReading)) or 0
+    line(asset is not None and n > 0, f"Sensor data loaded ({n:,} readings, source: {asset.data_source if asset else '-'})",
+         "python -m app.cli setup")
+    if asset is not None and asset.data_source != "metropt3":
+        line(False, "Real MetroPT-3 data in use", "put MetroPT3(AirCompressor).csv in data/ and run python -m app.cli setup")
+    line(asset is not None and active_model(db, asset.id) is not None, "Watcher trained", "python -m app.cli setup")
+    run = current_run(db, asset.id) if asset else None
+    line(run is not None, f"Replay ready (plant time {run.cursor_ts if run else '-'})", "python -m app.cli reset")
+    chunks = db.scalar(select(func.count()).select_from(DocChunk)) or 0
+    line(chunks > 0, f"Library indexed ({chunks} passages)", "python -m app.cli setup")
+    line(db.scalar(select(func.count()).select_from(User)) >= 3, "Demo users exist", "python -m app.cli setup")
+    line((REPO_DIR / "frontend" / "dist" / "index.html").exists(), "Dashboard built", "cd frontend && npm run build")
+    secret_ok = not s.jwt_secret.startswith("change-me") and len(s.jwt_secret) >= 32
+    line(secret_ok, "JWT secret set", "set JWT_SECRET in backend/.env")
+    print(f"  ..   LLM mode: {s.llm_mode}; providers: {s.llm_providers}")
+    for name, key in (("Groq", s.groq_api_key), ("Gemini", s.gemini_api_key)):
+        if not key:
+            print(f"  ..   {name}: no key (optional; offline fallback will answer)")
+            continue
+        url = ("https://api.groq.com/openai/v1/models" if name == "Groq"
+               else "https://generativelanguage.googleapis.com/v1beta/openai/models")
+        try:
+            r = httpx.get(url, headers={"Authorization": f"Bearer {key}"}, timeout=10)
+            line(r.status_code == 200, f"{name} key works", f"HTTP {r.status_code}: check the key in backend/.env")
+        except httpx.HTTPError as exc:
+            line(False, f"{name} reachable", f"no internet? ({exc.__class__.__name__}); use LLM_MODE=replay")
+    print("\nAll good. Start with ./scripts/demo.sh" if bad == 0 else f"\n{bad} problem(s) to fix (see FIX lines).")
+
+
 def evaluate(args) -> None:
     from app.evaluation import run_all
     run_all(fixture=args.fixture)
@@ -82,6 +139,7 @@ def main() -> None:
     s.add_argument("--train-days", type=int, default=None)
     s.set_defaults(fn=setup)
     sub.add_parser("reset").set_defaults(fn=reset)
+    sub.add_parser("doctor", help="pre-demo check").set_defaults(fn=doctor)
     e = sub.add_parser("evaluate")
     e.add_argument("--fixture", action="store_true")
     e.set_defaults(fn=evaluate)
