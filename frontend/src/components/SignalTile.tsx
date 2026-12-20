@@ -23,7 +23,7 @@ export const SignalTile = memo(function SignalTile({ featureKey, points, z, onOp
     <button className={`tile tile-${sev}`} onClick={(e) => onOpen(featureKey, e.currentTarget)}>
       <span className="tile-top">
         <span className="tile-label">{spec.title}</span>
-        {sev !== "ok" && <span className={`tile-flag tile-flag-${sev}`}>{sev === "alarm" ? "Alarm" : "Watch"}</span>}
+        {sev !== "ok" && <span className={`tile-flag tile-flag-${sev}`}>{sev === "alarm" ? "Far outside normal" : "Outside normal"}</span>}
       </span>
       <span className="tile-value">
         <span className="tile-num">{fmtValue(spec, value)}</span>

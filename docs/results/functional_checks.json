@@ -64,7 +64,7 @@
     },
     "audit_actions": {
       "status": "Pass",
-      "actual": "GET /api/audit -> 15 events; actions seen: ['alert.diagnosed', 'alert.opened', 'replay.started', 'user.login', 'watcher.trained', 'workorder.approved', 'workorder.drafted', 'workorder.rejected']; POST/PUT on /api/audit -> 405/404 (no write endpoint)"
+      "actual": "GET /api/audit -> 15 events; actions seen: ['alert.diagnosed', 'alert.opened', 'replay.started', 'user.login', 'watcher.trained', 'workorder.approved', 'workorder.drafted', 'workorder.rejected']; POST/PUT on /api/audit -> 405/405 (no write endpoint)"
     },
     "llm_calls": {
       "status": "Pass",

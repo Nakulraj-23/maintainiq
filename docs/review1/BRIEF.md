@@ -104,7 +104,7 @@ downtime window, tool-call trace, approve/reject with note); Audit log.
   hypothesis to test, not a finding.
 - Evidence gate stress test (hand-built case, synthetic injected errors): 31/31 errors removed, 0/186 correct
   statements wrongly removed. This tests the checks, not any LLM.
-- Automated tests: 22 pytest tests passing (watcher, gate, router fallback and replay, retrieval, full API flow:
+- Automated tests: 34 pytest tests passing (watcher, gate, router fallback and replay, retrieval, full API flow:
   login -> replay -> alert -> diagnose -> plan -> role checks -> approve -> audit).
 - NOT yet measured (say "planned"): diagnosis accuracy with real LLMs, latency of live providers, user study.
 

@@ -16,7 +16,7 @@ Two commands. Everything is free. Disk use is about 2 GB.
    ```
    It installs Python 3.13, Node 22, PostgreSQL 18 with pgvector (native, no Docker, so it stays light on 8 GB RAM).
    Then it creates the databases, builds the dashboard, loads the 1.5 M readings, trains the watcher and runs the tests.
-   The last line should say `22 passed`.
+   The last line should say `34 passed` and then `All good`.
 
 ## Every demo
 ```bash
