@@ -1,0 +1,59 @@
+import { useMemo, useState } from "react";
+import { api } from "../api/endpoints";
+import type { AuditEvent } from "../api/types";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { EmptyState, ErrorState, SkeletonBlock } from "../components/States";
+import { DataTable, type Column } from "../components/Table";
+import { useResource } from "../hooks/useResource";
+import { fmtDateTime, toMs } from "../lib/time";
+import { AUDIT_GROUPS, auditGroup, auditSentence } from "../lib/words";
+import { usePlant } from "../state/plant";
+
+function details(d: Record<string, unknown>) {
+  const entries = Object.entries(d).filter(([, v]) => v !== null && v !== "" && typeof v !== "object");
+  if (entries.length === 0) return <span className="muted">No extra details</span>;
+  return <span className="kv">{entries.map(([k, v]) => <span key={k} className="kv-item"><span className="kv-key">{k.replace(/_/g, " ")}</span> <code>{String(v)}</code></span>)}</span>;
+}
+
+const COLUMNS: Column<AuditEvent>[] = [
+  { key: "ts", header: "Recorded", width: "150px", render: (e) => <span className="nowrap">{fmtDateTime(toMs(e.ts))}</span> },
+  { key: "actor", header: "Who", width: "110px", render: (e) => e.actor },
+  { key: "action", header: "What happened", width: "240px", render: (e) => <strong className="plain">{auditSentence(e)}</strong> },
+  { key: "details", header: "Details", render: (e) => details(e.details) },
+];
+
+export default function Audit() {
+  const { tick } = usePlant();
+  const res = useResource(() => api.audit(500), [tick]);
+  const [group, setGroup] = useState<string>("All");
+  const [actor, setActor] = useState("all");
+  const data = res.data ?? [];
+  const actors = useMemo(() => [...new Set(data.map((e) => e.actor))].sort(), [data]);
+  const rows = useMemo(() => data.filter((e) => (group === "All" || auditGroup(e.action) === group) && (actor === "all" || e.actor === actor)), [data, group, actor]);
+
+  return (
+    <>
+      <PageHeader title="Audit log" subtitle="Entries are only added, never changed. Times are when each action happened in real life, not plant time." />
+      <Panel flush>
+        <div className="toolbar toolbar-wrap">
+          <div role="group" aria-label="Filter by action" className="toolbar-group">
+            {["All", ...AUDIT_GROUPS].map((g) => (
+              <button key={g} className={`filter ${group === g ? "is-on" : ""}`} aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>
+            ))}
+          </div>
+          <label className="select-label">Who
+            <select className="select" value={actor} onChange={(e) => setActor(e.target.value)}>
+              <option value="all">Everyone</option>
+              {actors.map((a) => <option key={a} value={a}>{a}</option>)}
+            </select>
+          </label>
+        </div>
+        {res.error && !res.data ? <div className="pad"><ErrorState error={res.error} onRetry={res.reload} /></div>
+          : res.loading ? <div className="pad"><SkeletonBlock height={300} label="Loading audit log" /></div>
+          : rows.length === 0 ? <EmptyState title="No entries match">Clear a filter to see more of the log.</EmptyState>
+          : <DataTable columns={COLUMNS} rows={rows} rowKey={(e) => e.id} caption="Audit log, newest first" />}
+      </Panel>
+    </>
+  );
+}

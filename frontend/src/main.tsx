@@ -1,11 +1,27 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/barlow/400.css";
-import "@fontsource/barlow/500.css";
-import "@fontsource/barlow/600.css";
-import "@fontsource/barlow-condensed/500.css";
-import "@fontsource/barlow-condensed/600.css";
-import "./styles.css";
-import App from "./App";
+import { RouterProvider } from "react-router-dom";
+import "@fontsource-variable/archivo/wdth.css";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
+import "./styles/pages.css";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { router } from "./router";
+import { AuthProvider } from "./state/auth";
+import { ToastProvider } from "./state/toast";
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+const root = document.getElementById("root");
+if (!root) throw new Error("Missing #root element");
+
+createRoot(root).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <RouterProvider router={router} />
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
+  </StrictMode>,
+);

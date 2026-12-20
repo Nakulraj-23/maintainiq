@@ -1,0 +1,39 @@
+:root {
+  /* Surfaces: neutral greys. Colour is kept for abnormal states and actions. */
+  --canvas: #e4e7ea;
+  --surface: #f4f5f6;
+  --raised: #ffffff;
+  --ink: #161b21;
+  --ink-2: #4e5966;
+  --ink-3: #626d78;
+  --line: #cdd3d8;
+  --line-2: #dde1e5;
+
+  --data: #2f3e4c;
+  --band: #c9d2da;
+
+  --alarm: #c42b1c;
+  --alarm-bg: #fbe9e7;
+  --watch: #8f5300;
+  --watch-fill: #f2a900;
+  --watch-bg: #fff4dc;
+  --ok: #2d7a4b;
+  --ok-bg: #e6f2ea;
+  --action: #1f5bb8;
+  --action-bg: #e8effa;
+
+  --nav: #1e252c;
+  --nav-ink: #c9d1d9;
+  --nav-active: #ffffff;
+
+  --font: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-panel: 6px; --r-ctl: 4px; --r-pill: 999px;
+  --shadow-pop: 0 6px 24px rgba(22, 27, 33, 0.18), 0 1px 3px rgba(22, 27, 33, 0.12);
+
+  --sidebar-w: 224px;
+  --sidebar-rail: 64px;
+  --topbar-h: 64px;
+}
