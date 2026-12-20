@@ -1,9 +1,9 @@
 """Evidence gate: each check must catch the kind of error it exists for."""
 from app.planner.gate import Allowed, check_claim, gate
 
-SIG = {"rest_drop_rate": {"feature": "rest_drop_rate", "label": "Pressure fall rate while the compressor rests",
+SIG = {"rest_drop_rate": {"feature": "rest_drop_rate", "label": "Pressure drop while the compressor is off",
                           "unit": "bar/min", "observed": 0.0991, "normal": 0.054, "z": 32.66, "direction": "higher"},
-       "duty_cycle": {"feature": "duty_cycle", "label": "Share of time the compressor was running",
+       "duty_cycle": {"feature": "duty_cycle", "label": "Time the compressor was running",
                       "unit": "fraction", "observed": 0.37, "normal": 0.2, "z": 1.9, "direction": "higher"}}
 A = Allowed(chunks={7: "Air leak Symptoms Reservoir pressure falls faster than normal while the compressor rests. "
                        "The compressor starts more often.",
@@ -27,13 +27,13 @@ def test_fabricated_reference():
 
 
 def test_wrong_direction():
-    r = check_claim("findings", "Pressure fall rate while the compressor rests is lower than normal.",
+    r = check_claim("findings", "Pressure drop while the compressor is off is lower than normal.",
                     ["signal:rest_drop_rate"], A)
     assert r.check == "direction"
 
 
 def test_invented_number():
-    r = check_claim("findings", "Pressure fall rate while the compressor rests is 0.25 bar/min.",
+    r = check_claim("findings", "Pressure drop while the compressor is off is 0.25 bar/min.",
                     ["signal:rest_drop_rate"], A)
     assert r.check == "numbers"
     ok = check_claim("findings", "The compressor ran 37% of the time.", ["signal:duty_cycle"], A)
@@ -70,9 +70,9 @@ def test_gate_stress_catches_all_injected_errors():
 
 
 def test_irrelevant_passage_cannot_back_a_finding():
-    sig = dict(SIG, DV_pressure_mean={"feature": "DV_pressure_mean", "label": "Average air dryer discharge pressure",
+    sig = dict(SIG, DV_pressure_mean={"feature": "DV_pressure_mean", "label": "Air dryer pressure",
                                       "unit": "bar", "observed": 0.4, "normal": 0.1, "z": 6.0, "direction": "higher"})
     a = Allowed(chunks=A.chunks, signals=sig)
-    r = check_claim("findings", "Average air dryer discharge pressure is higher than normal.",
+    r = check_claim("findings", "Air dryer pressure is higher than normal.",
                     ["signal:DV_pressure_mean", "chunk:7"], a)
     assert r.check == "relevance"

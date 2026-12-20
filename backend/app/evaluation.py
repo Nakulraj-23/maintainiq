@@ -69,11 +69,11 @@ def detector_comparison(fixture: bool) -> dict:
 # --- gate stress test ------------------------------------------------------
 
 SIGNALS = {
-    "rest_drop_rate": {"feature": "rest_drop_rate", "label": "Pressure fall rate while the compressor rests",
+    "rest_drop_rate": {"feature": "rest_drop_rate", "label": "Pressure drop while the compressor is off",
                        "unit": "bar/min", "observed": 0.0825, "normal": 0.0599, "z": 14.1, "direction": "higher"},
-    "starts": {"feature": "starts", "label": "Compressor starts in the window", "unit": "count",
+    "starts": {"feature": "starts", "label": "Times the compressor switched on", "unit": "count",
                "observed": 1.5, "normal": 1.0, "z": 4.0, "direction": "higher"},
-    "Oil_temperature_mean": {"feature": "Oil_temperature_mean", "label": "Average oil temperature", "unit": "deg C",
+    "Oil_temperature_mean": {"feature": "Oil_temperature_mean", "label": "Oil temperature", "unit": "deg C",
                              "observed": 60.6, "normal": 58.0, "z": 2.4, "direction": "higher"},
 }
 CHUNKS = {

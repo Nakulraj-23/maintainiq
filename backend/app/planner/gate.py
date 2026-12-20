@@ -70,6 +70,9 @@ def stem(w: str) -> str:
     return w.rstrip("e") if len(w) > 3 else w
 
 
+NAME_SYNONYMS = {stem(w) for w in ("fall", "drop")}
+
+
 def _parse_ref(ref: str) -> tuple[str, str]:
     kind, _, val = str(ref).partition(":")
     return kind.strip().lower(), val.strip()
@@ -128,6 +131,8 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
             continue
         e = allowed.signals[v]
         name = {stem(w) for w in tokens(e["label"])}
+        if name & NAME_SYNONYMS:  # "Pressure drop" is also written "pressure fall"
+            name |= NAME_SYNONYMS
         # Raw words here: the search tokenizer drops "more"/"less" as stop words.
         said = next((("higher" if w in UP else "lower") for w in TOKEN.findall(text.lower())
                      if stem(w) not in name and (w in UP or w in DOWN)), None)
@@ -154,7 +159,9 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
     chunk_refs = [(k, v) for k, v in parsed if k == "chunk"]
     if chunk_refs:
         chunk_words = {stem(w) for w in tokens(_evidence_text(allowed, chunk_refs))}
-        relevance = sum(1 for w in content if stem(w) in chunk_words) / len(content)
+        # "pressure" alone says nothing about which part is meant, so it cannot make a passage relevant.
+        topical = {w for w in content if stem(w) != stem("pressure")} or content
+        relevance = sum(1 for w in topical if stem(w) in chunk_words) / len(topical)
         if relevance < MIN_RELEVANCE:
             return res(False, "relevance", f"The cited passage does not describe this ({relevance:.0%} overlap).",
                        relevance)

@@ -14,16 +14,16 @@ LOADED_CURRENT_A = 2.0  # motor current above this means the compressor is loadi
 
 FEATURES: dict[str, tuple[str, str]] = {
     # key: (plain-English name, unit)
-    "duty_cycle": ("Share of time the compressor was running", "fraction"),
-    "starts": ("Compressor starts in the window", "count"),
-    "rest_drop_rate": ("Pressure fall rate while the compressor rests", "bar/min"),
-    "Reservoirs_mean": ("Average reservoir pressure", "bar"),
-    "TP3_std": ("Variation in pneumatic panel pressure", "bar"),
-    "Oil_temperature_mean": ("Average oil temperature", "deg C"),
-    "Motor_current_mean": ("Average motor current", "A"),
-    "TP2_mean": ("Average compressor outlet pressure", "bar"),
-    "H1_mean": ("Average cyclonic separator pressure", "bar"),
-    "DV_pressure_mean": ("Average air dryer discharge pressure", "bar"),
+    "duty_cycle": ("Time the compressor was running", "fraction"),
+    "starts": ("Times the compressor switched on", "count"),
+    "rest_drop_rate": ("Pressure drop while the compressor is off", "bar/min"),
+    "Reservoirs_mean": ("Air tank pressure", "bar"),
+    "TP3_std": ("Pressure variation at the air panel", "bar"),
+    "Oil_temperature_mean": ("Oil temperature", "deg C"),
+    "Motor_current_mean": ("Motor power draw", "A"),
+    "TP2_mean": ("Compressor output pressure", "bar"),
+    "H1_mean": ("Oil separator pressure", "bar"),
+    "DV_pressure_mean": ("Air dryer pressure", "bar"),
 }
 
 # The features the detector scores on. The others are shown as context.
