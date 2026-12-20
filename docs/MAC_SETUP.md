@@ -1,65 +1,48 @@
 # Running MaintainIQ on the MacBook Air (M1, 8 GB)
 
-Everything here is free. Total disk: about 2 GB (plus 2.6 GB if you add Ollama).
+Two commands. Everything is free. Disk use is about 2 GB.
 
-## 1. One-time installs
-1. Homebrew: https://brew.sh (paste the one-line installer in Terminal).
-2. Tools:
+## Once (about 10 minutes, needs Wi-Fi)
+1. Install Homebrew from https://brew.sh (paste its one-line installer into Terminal).
+2. Get the code and data:
    ```bash
-   brew install python@3.13 node@22 git
+   git clone https://github.com/Nakulraj-23/maintainiq.git
+   cd maintainiq
    ```
-3. Database, pick ONE:
-   - **Docker Desktop** (free for students): install from docker.com, open it once, then in the repo run
-     `docker compose up -d`. Uses about 1 GB of RAM while running.
-   - **Without Docker** (lighter on 8 GB):
-     ```bash
-     brew install postgresql@16 pgvector
-     brew services start postgresql@16
-     psql postgres -c "CREATE ROLE maintainiq LOGIN SUPERUSER PASSWORD 'maintainiq';"
-     psql postgres -c "CREATE DATABASE maintainiq OWNER maintainiq;"
-     psql postgres -c "CREATE DATABASE maintainiq_test OWNER maintainiq;"
-     ```
+   Put `MetroPT3(AirCompressor).csv` from the dataset zip into the `data/` folder.
+3. Run the setup script:
+   ```bash
+   ./scripts/setup_mac.sh
+   ```
+   It installs Python 3.13, Node 22, PostgreSQL 18 with pgvector (native, no Docker, so it stays light on 8 GB RAM).
+   Then it creates the databases, builds the dashboard, loads the 1.5 M readings, trains the watcher and runs the tests.
+   The last line should say `22 passed`.
 
-## 2. Get the code and data
+## Every demo
 ```bash
-git clone https://github.com/Nakulraj-23/maintainiq.git
-cd maintainiq
-# put MetroPT3(AirCompressor).csv (from the dataset zip) into the data/ folder
+./scripts/demo.sh --reset      # fresh replay from the start (use before the panel)
+./scripts/demo.sh              # continue where you stopped
 ```
+The browser opens http://localhost:8000. Everything runs as one program. Stop it with Ctrl+C.
+Sign in as `planner` or `supervisor`; the password is `maintainiq-demo`.
 
-## 3. Backend
-```bash
-cd backend
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env        # then open .env and set JWT_SECRET to any long random text
-python -m app.cli setup     # about 1 minute: loads 1.5 M readings, trains the watcher
-uvicorn app.main:app --reload
-```
-The first setup downloads the embedding model (~130 MB) once. With no internet, set
-`EMBEDDER=hashing` in `.env`.
+## AI models (optional, free)
+- With no keys the offline rule-based diagnoser answers, so the demo always works.
+- Groq key: https://console.groq.com/keys, put it in `backend/.env` as `GROQ_API_KEY=...`.
+- Gemini key: https://aistudio.google.com/apikey, put it in as `GEMINI_API_KEY=...`.
+- Never paste keys into chat, slides or GitHub. `backend/.env` is never uploaded.
 
-## 4. Frontend (new Terminal tab)
-```bash
-cd frontend && npm install && npm run dev
-```
-Open http://localhost:5173 and sign in as `planner` / `maintainiq-demo`.
+## Review-day routine
+1. Night before, on Wi-Fi: set `LLM_MODE=record` in `backend/.env`. Run `./scripts/demo.sh --reset` and click through the exact alerts you will show.
+2. Morning of: set `LLM_MODE=replay`. The same AI answers come back instantly, even with no internet.
+3. Before walking in: `./scripts/demo.sh --reset`, sign in, then leave the tab open. Close other apps and set the screen brightness and font zoom (Cmd +) so the panel can read it.
+4. Plug in the charger. Turn off notifications (Focus mode).
 
-## 5. Language models (all optional, all free)
-- Groq key: https://console.groq.com/keys -> paste into `GROQ_API_KEY` in `backend/.env`.
-- Gemini key: https://aistudio.google.com/apikey -> `GEMINI_API_KEY`.
-- Local model (works offline, slower): `brew install ollama && ollama pull qwen3:4b`.
-  On 8 GB close Chrome tabs first; the model needs about 3 GB.
-- With none of these, the offline rule-based provider answers, so the demo never breaks.
-- Never paste keys into chat, slides or GitHub. `.env` is git-ignored.
-
-## 6. Demo day routine
-1. Night before, with Wi-Fi: set `LLM_MODE=record`, run through the demo once (diagnose + plan on the alerts you will show).
-2. On the day: set `LLM_MODE=replay`. The same answers come back instantly, even without internet.
-3. `python -m app.cli reset` restarts the replay from the beginning.
-
-## 7. Checks
-```bash
-cd backend && pytest -q          # all tests should pass
-python -m app.cli evaluate       # detector + evidence-gate results into docs/results/
-```
+## If something goes wrong
+| Problem | Fix |
+|---|---|
+| `connection refused` on port 5432 | `brew services restart postgresql@18` |
+| Port 8000 already in use | `lsof -ti:8000 \| xargs kill` and start again |
+| Dashboard looks old after a code change | `cd frontend && npm run build` |
+| No embedding model download (no internet on first setup) | Set `EMBEDDER=hashing` in `backend/.env` and run `python -m app.cli setup` again |
+| Want to show the developer view | `cd backend && source .venv/bin/activate && pytest -q` (tests), http://localhost:8000/docs (live API docs) |

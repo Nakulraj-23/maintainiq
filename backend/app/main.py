@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api import auth, routes
+from app.config import REPO_DIR
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -24,3 +27,19 @@ app.include_router(routes.router)
 @app.get("/api/health")
 def health() -> dict:
     return {"ok": True}
+
+
+# Demo mode: after `npm run build`, the API also serves the dashboard, so the
+# whole app runs as ONE process on http://localhost:8000.
+DIST = REPO_DIR / "frontend" / "dist"
+if (DIST / "index.html").exists():
+    app.mount("/assets", StaticFiles(directory=DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path.startswith("api"):
+            raise HTTPException(404, "Not found")
+        f = (DIST / path).resolve()
+        if path and f.is_file() and DIST.resolve() in f.parents:  # never serve files outside dist/
+            return FileResponse(f)
+        return FileResponse(DIST / "index.html")
