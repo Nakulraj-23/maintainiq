@@ -27,5 +27,5 @@
   "catch_rate": 1.0,
   "correct_statements_checked": 186,
   "correct_wrongly_removed": 0,
-  "note": "Hand-built test case with synthetic errors; measures the gate's checks, not model quality."
+  "note": "Hand-built test case with synthetic errors; measures the fact check (evidence gate), not AI quality."
 }

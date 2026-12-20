@@ -145,7 +145,7 @@ def gate_stress(seed: int = 0) -> dict:
     return {"baseline_verdict": base["verdict"], "by_error": rows, "injected": inj, "caught": cau,
             "catch_rate": round(cau / inj, 3), "correct_statements_checked": total_correct,
             "correct_wrongly_removed": wrongly_removed,
-            "note": "Hand-built test case with synthetic errors; measures the gate's checks, not model quality."}
+            "note": "Hand-built test case with synthetic errors; measures the fact check (evidence gate), not AI quality."}
 
 
 def run_all(fixture: bool = False) -> None:

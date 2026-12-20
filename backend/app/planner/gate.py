@@ -61,13 +61,21 @@ class ClaimResult:
     support: float
 
 
+# Plain names used in the interface for the words the library uses ("power draw" is the motor current).
+PLAIN_WORDS = {"draw": "current", "tank": "reservoir", "output": "outlet"}
+
+
 def stem(w: str) -> str:
-    """Very light stemming so 'estimated' matches 'estimate' and 'rests' matches 'rest'."""
+    """Very light stemming so 'estimated' matches 'estimate' and 'rests' matches 'rest'.
+
+    Also maps the plain names of signals to the library's words, so 'Motor power draw' matches 'motor current'.
+    """
     for suf in ("ing", "ed", "es", "s"):
         if w.endswith(suf) and len(w) - len(suf) >= 3:
             w = w[: -len(suf)]
             break
-    return w.rstrip("e") if len(w) > 3 else w
+    w = w.rstrip("e") if len(w) > 3 else w
+    return PLAIN_WORDS.get(w, w)
 
 
 NAME_SYNONYMS = {stem(w) for w in ("fall", "drop")}
@@ -122,7 +130,7 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
               or (k == "signal" and v in allowed.signals)
               or (k == "tool" and v in allowed.tools))
         if not ok:
-            return res(False, "ref_exists", f"Cited '{k}:{v}', which was not part of this alert's evidence.")
+            return res(False, "ref_exists", "It cited a source that is not part of this alert's evidence.")
 
     # Direction: the first up/down word in the claim, ignoring words that are
     # part of the signal's own name ("Pressure fall rate" is a name, not a fall).
@@ -143,7 +151,7 @@ def check_claim(kind: str, text: str, refs: list[str], allowed: Allowed) -> Clai
     ev_nums = _evidence_numbers(allowed, parsed)
     for n in _numbers(text):
         if not any(abs(n - e) <= max(0.05 * abs(e), 0.011) for e in ev_nums):
-            return res(False, "numbers", f"The figure {n:g} does not appear in the cited evidence.")
+            return res(False, "numbers", f"The number {n:g} does not appear in the cited evidence.")
 
     # Numbers were checked above; units come with the signal. Neither counts as a key word.
     content = set(tokens(NUM.sub(" ", text))) - GENERIC - UP - DOWN
@@ -181,11 +189,11 @@ def gate(answer: dict, allowed: Allowed, valid_modes: set[str]) -> dict:
     removed = [r for r in results if not r.kept]
 
     if mode not in valid_modes:
-        verdict, why = "abstain", f"Proposed failure mode '{mode}' is not one of the retrieved documents."
+        verdict, why = "abstain", f"The suggested fault '{mode}' is not one of the library notes that were searched."
     elif not findings_kept:
-        verdict, why = "abstain", "No finding linking the sensor evidence to this failure mode survived the checks."
+        verdict, why = "abstain", "No statement linking the sensor readings to this fault survived the fact check."
     elif removed:
-        verdict, why = "partial", f"{len(removed)} of {len(results)} statements were removed."
+        verdict, why = "partial", f"{len(removed)} of {len(results)} statements were removed by the fact check."
     else:
         verdict, why = "supported", "Every statement is backed by cited evidence."
     return {

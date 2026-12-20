@@ -22,6 +22,8 @@ from app.models import Alert, AuditEvent, Diagnosis, DocChunk
 from app.planner.gate import Allowed, gate
 
 CANDIDATE_DOCS = 3
+# Units as they read in a sentence (the stored unit names are short codes).
+UNIT_PHRASE = {"count": "times", "bar/min": "bar/min", "deg C": "deg C", "fraction": "as a fraction"}
 
 SYSTEM = """You are a maintenance diagnosis assistant for an air compressor.
 You receive sensor evidence for one alert and numbered passages from the plant's failure-mode library.
@@ -101,8 +103,9 @@ def offline_diagnose(ctx: dict) -> dict:
     sym = sec.get("symptoms")
     findings = []
     for e in [s for s in ctx["signals"] if s.get("key")][:3]:
+        unit = UNIT_PHRASE.get(e["unit"], e["unit"])
         text = (f"{e['label']} is {e['direction']} than normal "
-                f"({e['observed']:.3g} vs {e['normal']:.3g} {e['unit']}).")
+                f"({e['observed']:.3g} vs {e['normal']:.3g} {unit}).")
         refs = [f"signal:{e['feature']}"] + ([f"chunk:{sym['id']}"] if sym else [])
         findings.append({"text": text, "refs": refs})
     out = {"failure_mode": slug, "findings": findings, "checks": [], "actions": []}
@@ -120,9 +123,9 @@ def allowed_for(ctx: dict) -> Allowed:
     )
 
 
-def diagnose(db: Session, alert: Alert, actor: str = "system") -> Diagnosis:
+def diagnose(db: Session, alert: Alert, actor: str = "system", providers: list[str] | None = None) -> Diagnosis:
     ctx = build_context(db, alert)
-    result = complete_json(db, "diagnose", SYSTEM, user_prompt(ctx), ctx)
+    result = complete_json(db, "diagnose", SYSTEM, user_prompt(ctx), ctx, providers=list(providers) if providers else None)
     checked = gate(result.data, allowed_for(ctx), set(ctx["candidates"]))
     d = Diagnosis(
         alert_id=alert.id, provider=result.provider, model=result.model,
