@@ -71,7 +71,7 @@ instruction costs money or safety. MaintainIQ makes the AI show its proof for ev
 6. **Approval + audit**: only a supervisor (not the drafter) can approve; rejection needs a reason; approving books
    the downtime slot. Every action (login, alert, diagnosis, draft, decision, training, replay) is appended to an
    audit log that the app never edits.
-7. **LLM router**: providers tried in order Groq (openai/gpt-oss-120b) -> Gemini (gemini-2.5-flash) -> local Ollama
+7. **LLM router**: providers tried in order Groq (openai/gpt-oss-120b) -> Gemini (gemini-3.5-flash) -> local Ollama
    (qwen3:4b) -> offline rule-based; JSON validated; every call logged (provider, latency, tokens, ok); record/replay
    cache so a demo works without internet.
 

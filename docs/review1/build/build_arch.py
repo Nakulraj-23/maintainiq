@@ -96,7 +96,7 @@ w.table(["Layer", "Choice", "Why"], [
   ["Database", "PostgreSQL 16 + pgvector, SQLAlchemy 2.1, Alembic", "One database for readings, vectors and audit; migrations keep changes safe"],
   ["Data and ML", "pandas, NumPy, scikit-learn", "Window features, robust statistics, Isolation Forest comparison"],
   ["Retrieval", "fastembed (BAAI/bge-small-en-v1.5, 384 dimensions), pgvector, rank-bm25", "Runs locally and free; hybrid search finds both meaning and exact words"],
-  ["LLMs", "Groq (openai/gpt-oss-120b), Google AI Studio (gemini-2.5-flash), Ollama (qwen3:4b), offline fallback", "Free tiers and local option; no paid service needed"],
+  ["LLMs", "Groq (openai/gpt-oss-120b), Google AI Studio (gemini-3.5-flash), Ollama (qwen3:4b), offline fallback", "Free tiers and local option; no paid service needed"],
   ["Security", "bcrypt, PyJWT (HS256) with role claims", "Standard and simple to explain"],
   ["Front end", "React 19, TypeScript, Vite, Recharts", "Typed UI and charts for time series"],
   ["Quality", "pytest, ruff, GitHub Actions, CodeCarbon", "Tests, lint, CI and carbon measurement"],
@@ -176,7 +176,7 @@ w.bullets([
   "The result is a draft work order with status `pending_approval`, including the tool-call trace.",
 ])
 w.h2("4.7 LLM router")
-w.p("Providers are tried in this order: Groq (openai/gpt-oss-120b), Google AI Studio (gemini-2.5-flash), local Ollama (qwen3:4b), then the offline rule-based provider. The answer must be valid JSON or the next provider is tried. Each call is stored in `llm_calls` (provider, model, prompt hash, tokens, latency, ok, cached). In replay mode a stored answer for the same prompt is served from `llm_cache` and the network is not touched.")
+w.p("Providers are tried in this order: Groq (openai/gpt-oss-120b), Google AI Studio (gemini-3.5-flash), local Ollama (qwen3:4b), then the offline rule-based provider. The answer must be valid JSON or the next provider is tried. Each call is stored in `llm_calls` (provider, model, prompt hash, tokens, latency, ok, cached). In replay mode a stored answer for the same prompt is served from `llm_cache` and the network is not touched.")
 w.h2("4.8 API")
 w.p("All endpoints are under `/api` and need a JWT bearer token except login and health. The role column shows who may call it. Admin may call everything.", keep=True)
 w.table(["Method and path", "What it does", "Roles"], [

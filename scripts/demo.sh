@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
-export PATH="$(brew --prefix postgresql@18)/bin:$PATH"
+export PATH="$(brew --prefix postgresql@18)/bin:$(brew --prefix node@22)/bin:$PATH"
 
 brew services start postgresql@18 >/dev/null 2>&1 || true
 for i in {1..20}; do pg_isready -q && break; sleep 1; done
@@ -20,6 +20,8 @@ if [ -z "$(ls "$ROOT/frontend/dist/index.html" 2>/dev/null)" ] || \
   (cd "$ROOT/frontend" && npm run build --silent)
 fi
 
+python -m app.cli doctor || true
+echo
 echo "MaintainIQ on http://localhost:8000  (Ctrl+C to stop)"
 ( sleep 2 && open "http://localhost:8000" ) &
 exec uvicorn app.main:app --port 8000

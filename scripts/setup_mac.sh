@@ -40,11 +40,12 @@ npm run build --silent
 
 echo "==> Loading data and training the watcher"
 cd "$ROOT/backend"
+python -m app.data.fixture >/dev/null   # synthetic test data, needed by the automated tests
 if [ ! -f "$ROOT/data/MetroPT3(AirCompressor).csv" ]; then
-  echo "    Real data not found in data/ -> using the synthetic test data."
-  python -m app.data.fixture
+  echo "    Real data not found in data/ -> the demo will use the synthetic test data."
 fi
 python -m app.cli setup
 pytest -q
+python -m app.cli doctor
 echo
 echo "Done. Start the demo with: ./scripts/demo.sh"

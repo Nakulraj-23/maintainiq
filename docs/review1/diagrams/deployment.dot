@@ -12,7 +12,7 @@ digraph G {
     fast [label="fastembed model\n(bge-small-en-v1.5)", shape=note];
   }
   subgraph cluster_net { label="Internet (free tiers)"; style=filled; fillcolor="#fefce8"; color="#eab308"; fontsize=15;
-    groq [label="Groq API\nopenai/gpt-oss-120b"]; gem [label="Google AI Studio\ngemini-2.5-flash"]; }
+    groq [label="Groq API\nopenai/gpt-oss-120b"]; gem [label="Google AI Studio\ngemini-3.5-flash"]; }
   browser -> vite [label="page + /api calls"];
   vite -> api [label="proxy /api\n(JWT header)"];
   api -> pg [label="SQL"];
