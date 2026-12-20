@@ -36,9 +36,9 @@
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
 .tile { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: var(--s3) var(--s4) var(--s2); background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-panel); min-width: 0; }
 button.tile:hover { border-color: var(--ink-3); }
-.tile-top { display: flex; align-items: center; justify-content: space-between; min-height: 20px; }
+.tile-top { display: flex; align-items: flex-start; justify-content: space-between; min-height: 20px; }
 .tile-label { font-size: 12px; font-weight: 500; color: var(--ink-2); }
-.tile-flag { font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: var(--r-pill); }
+.tile-flag { flex: none; white-space: nowrap; margin-left: var(--s2); font-size: 12px; font-weight: 600; padding: 0 6px; border-radius: var(--r-pill); }
 .tile-flag-watch { background: var(--watch-bg); color: var(--watch); }
 .tile-flag-alarm { background: var(--alarm-bg); color: var(--alarm); }
 .tile-value { display: flex; align-items: baseline; gap: 6px; }

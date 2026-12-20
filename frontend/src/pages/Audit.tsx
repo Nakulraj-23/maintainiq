@@ -8,13 +8,13 @@ import { DataTable, type Column } from "../components/Table";
 import { useResource } from "../hooks/useResource";
 import { fmtDateTime, toMs } from "../lib/time";
 import { Term } from "../components/Info";
-import { actorName, AUDIT_GROUPS, auditGroup, auditSentence, DETAIL_KEY } from "../lib/words";
+import { actorName, AUDIT_GROUPS, auditGroup, auditSentence, DETAIL_KEY, detailValue } from "../lib/words";
 import { usePlant } from "../state/plant";
 
 function details(d: Record<string, unknown>) {
   const entries = Object.entries(d).filter(([, v]) => v !== null && v !== "" && typeof v !== "object");
   if (entries.length === 0) return <span className="muted">No extra details</span>;
-  return <span className="kv">{entries.map(([k, v]) => <span key={k} className="kv-item"><span className="kv-key">{DETAIL_KEY[k] ?? k.replace(/_/g, " ")}</span> <code>{String(v)}</code></span>)}</span>;
+  return <span className="kv">{entries.map(([k, v]) => <span key={k} className="kv-item"><span className="kv-key">{DETAIL_KEY[k] ?? k.replace(/_/g, " ")}</span> <code>{detailValue(v)}</code></span>)}</span>;
 }
 
 const COLUMNS: Column<AuditEvent>[] = [

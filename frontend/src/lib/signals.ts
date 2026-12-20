@@ -83,12 +83,14 @@ export const unitText = (u: string): string => UNIT_TEXT[u] ?? u;
 export function displayValue(s: Pick<Signal, "unit">, v: number): { text: string; unit: string } {
   if (s.unit === "fraction") return { text: `${Math.round(v * 100)}`, unit: "%" };
   const abs = Math.abs(v);
+  if (v === 0) return { text: "0", unit: unitText(s.unit) };
   const digits = abs >= 100 ? 0 : abs >= 10 ? 1 : abs >= 1 ? 2 : 3;
   return { text: v.toFixed(digits), unit: unitText(s.unit) };
 }
 
 export function fmtValue(spec: SignalSpec, v: number | null): string {
   if (v === null) return "–";
+  if (v === 0) return "0";
   return (v * spec.scale).toFixed(spec.digits);
 }
 

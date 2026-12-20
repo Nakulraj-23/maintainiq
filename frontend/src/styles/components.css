@@ -206,3 +206,6 @@
 .info-end .info-bubble { left: auto; right: -8px; }
 .info:hover .info-bubble, .info:focus-within .info-bubble { opacity: 1; }
 .helper { font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+.tbl-tight th { white-space: normal; vertical-align: bottom; }
+.tbl-tight td, .tbl-tight th { padding-inline: var(--s3); }
+.panel-body-flush { overflow-x: auto; }

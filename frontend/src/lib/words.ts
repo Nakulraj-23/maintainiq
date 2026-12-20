@@ -62,10 +62,16 @@ export function auditSentence(e: Pick<AuditEvent, "action" | "entity_id" | "acto
   }
 }
 
+const DETAIL_VALUE: Record<string, string> = {
+  offline: "built-in rules", supported: "all backed by evidence", partial: "some statements removed", abstain: "not enough evidence",
+};
+export const detailValue = (v: unknown): string => DETAIL_VALUE[String(v)] ?? String(v);
+
 /** Plain names for the labels in an audit entry's details. */
 export const DETAIL_KEY: Record<string, string> = {
   diagnosis_id: "diagnosis", verdict: "result", provider: "AI service", failure_mode: "fault", removed: "statements removed",
   start: "from", end: "to", windows: "hours of data", threshold: "alert line",
+  cost_inr: "cost (₹)", slot_id: "time slot", alert_id: "alert", peak: "highest score", steps: "planning steps", note: "note",
 };
 
 const TOOL_TEXT: Record<string, string> = {

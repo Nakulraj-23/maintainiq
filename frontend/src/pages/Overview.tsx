@@ -121,7 +121,7 @@ function HealthStrip({ status, f, alerts }: { status: Status; f: FeaturesRespons
       <Link to="/work-orders?filter=pending" className="health-cell health-link">
         <span className="health-label">Waiting for approval</span>
         <span className="kpi">{status.pending_approvals}</span>
-        <span className="health-note">{plural(status.pending_approvals, "work order")} a supervisor must decide</span>
+        <span className="health-note">{status.pending_approvals === 0 ? "Nothing waiting for a supervisor" : `${plural(status.pending_approvals, "work order")} a supervisor must decide`}</span>
       </Link>
       <div className="health-cell">
         <span className="health-label">Last diagnosis written by</span>
