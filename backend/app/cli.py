@@ -4,6 +4,7 @@
              data, train the watcher and prepare a replay (run once)
   reset      clear alerts, diagnoses and work orders and restart the replay
   evaluate   run the detector and retrieval evaluations and print results
+  evaluate-llm  measure the real AI services against the offline rules (needs keys)
 """
 from __future__ import annotations
 
@@ -131,6 +132,24 @@ def evaluate(args) -> None:
     run_all(fixture=args.fixture)
 
 
+def evaluate_llm(args) -> None:
+    """Needs Groq or Gemini keys (run it on the Mac). Resets the replay before and after."""
+    from app.llm_eval import configured_online, print_summary, run_llm_eval
+
+    s = get_settings()
+    online = configured_online(s)
+    if not online and s.llm_mode != "replay":
+        print("No AI key is set, so there is no real AI to measure.\n"
+              "Put GROQ_API_KEY or GEMINI_API_KEY in backend/.env and run this again.\n"
+              "(The built-in offline rules are always tested by 'python -m app.cli evaluate'.)")
+        return
+    print(f"LLM mode: {s.llm_mode}; services tried in order: {', '.join(online) or 'saved answers only'}, then offline")
+    db = SessionLocal()
+    result, path = run_llm_eval(db, max_alerts=args.max_alerts)
+    print_summary(result, path)
+    print("The replay was reset, so the demo starts from the beginning.")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="maintainiq")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -143,6 +162,9 @@ def main() -> None:
     e = sub.add_parser("evaluate")
     e.add_argument("--fixture", action="store_true")
     e.set_defaults(fn=evaluate)
+    el = sub.add_parser("evaluate-llm", help="measure the real AI path (needs Groq/Gemini keys)")
+    el.add_argument("--max-alerts", type=int, default=10, help="stop after this many alerts (saves free-tier calls)")
+    el.set_defaults(fn=evaluate_llm)
     args = p.parse_args()
     args.fn(args)
 

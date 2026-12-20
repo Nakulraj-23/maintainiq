@@ -32,6 +32,10 @@ Sign in as `planner` or `supervisor`; the password is `maintainiq-demo`.
 - Gemini key: https://aistudio.google.com/apikey, put it in as `GEMINI_API_KEY=...`.
 - Never paste keys into chat, slides or GitHub. `backend/.env` is never uploaded.
 
+## Measuring the real AI
+With a Groq or Gemini key in `backend/.env`, run `cd backend && python -m app.cli evaluate-llm` once on Wi-Fi (about 10 alerts; add `--max-alerts 5` to use fewer free calls). It replays the recording, diagnoses every alert with the real AI and again with the offline rules, and prints how many statements the fact check removed and how long answers took.
+The result is saved as `docs/results/llm_eval_<date>.json` and shows on the System page as "Real AI test". The command resets the replay at the end, so the demo starts from the beginning afterwards.
+
 ## Review-day routine
 1. Night before, on Wi-Fi: set `LLM_MODE=record` in `backend/.env`. Run `./scripts/demo.sh --reset` and click through the exact alerts you will show.
 2. Morning of: set `LLM_MODE=replay`. The same AI answers come back instantly, even with no internet.

@@ -111,6 +111,19 @@ def _read_json(name: str) -> dict | None:
         return None
 
 
+def _latest_llm_eval() -> dict | None:
+    """The newest docs/results/llm_eval_<date>.json, reduced to what the System page shows."""
+    files = sorted(RESULTS_DIR.glob("llm_eval_*.json"))
+    if not files:
+        return None
+    try:
+        d = json.loads(files[-1].read_text(encoding="utf-8"))
+        return {"date": d["date"], "llm_mode": d.get("llm_mode"), "data_source": d.get("data_source"),
+                "configured": d["configured"]["summary"], "offline": d["offline"]["summary"]}
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def _carbon() -> dict | None:
     """Latest CodeCarbon test run: a few fields from emissions.csv and the pytest line of the write-up."""
     try:
@@ -174,6 +187,7 @@ def system(db: Session = Depends(get_db), user: User = Depends(current_user)) ->
             "detector_metropt3": _read_json("detector_metropt3.json"),
             "detector_fixture": _read_json("detector_fixture.json"),
             "gate_stress": _read_json("gate_stress.json"),
+            "llm_eval": _latest_llm_eval(),
             "functional_checks": None if checks is None else {
                 "run_date": checks.get("run_date"),
                 "passed": sum(1 for v in checks.get("results", {}).values() if v.get("status") == "Pass"),
