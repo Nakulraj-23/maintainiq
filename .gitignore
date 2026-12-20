@@ -19,3 +19,4 @@ frontend/dist/
 emissions.csv
 !docs/results/emissions.csv
 *.tsbuildinfo
+*.whl
