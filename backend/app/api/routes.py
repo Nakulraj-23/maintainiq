@@ -59,10 +59,26 @@ def alert_out(a: Alert) -> dict:
             "top_signals": [e["label"] for e in a.evidence.get("signals", [])[:3]]}
 
 
-def diag_out(d: Diagnosis) -> dict:
-    return {"id": d.id, "alert_id": d.alert_id, "provider": d.provider, "model": d.model, "verdict": d.verdict,
-            "latency_ms": d.latency_ms, "gated": d.gated, "raw": d.raw, "retrieved": d.retrieved,
-            "created_at": d.created_at.isoformat() if d.created_at else None}
+def chunk_out(c: DocChunk) -> dict:
+    return {"id": c.id, "doc_slug": c.doc_slug, "doc_title": c.doc_title, "section": c.section,
+            "text": c.text, "source": c.source}
+
+
+def passages_for(db: Session, ids: list[int]) -> dict[str, dict]:
+    """Passages by id (string keys, as JSON objects need), for citation popovers."""
+    if not ids:
+        return {}
+    rows = db.scalars(select(DocChunk).where(DocChunk.id.in_(ids))).all()
+    return {str(c.id): chunk_out(c) for c in rows}
+
+
+def diag_out(d: Diagnosis, db: Session | None = None) -> dict:
+    out = {"id": d.id, "alert_id": d.alert_id, "provider": d.provider, "model": d.model, "verdict": d.verdict,
+           "latency_ms": d.latency_ms, "gated": d.gated, "raw": d.raw, "retrieved": d.retrieved,
+           "created_at": d.created_at.isoformat() if d.created_at else None}
+    if db is not None:  # the passages the model was shown, so citations can be opened in the UI
+        out["passages"] = passages_for(db, [int(i) for i in (d.retrieved or {}).get("passage_ids", [])])
+    return out
 
 
 def wo_out(w: WorkOrder, db: Session) -> dict:
@@ -142,7 +158,13 @@ def scores(hours: float = 72, db: Session = Depends(get_db), user: User = Depend
 
 @router.get("/alerts")
 def alerts(db: Session = Depends(get_db), user: User = Depends(current_user)) -> list[dict]:
-    return [alert_out(a) for a in db.scalars(select(Alert).order_by(Alert.start_ts.desc()))]
+    out = []
+    for a in db.scalars(select(Alert).order_by(Alert.start_ts.desc())):
+        d = db.scalar(select(Diagnosis).where(Diagnosis.alert_id == a.id).order_by(Diagnosis.id.desc()))
+        w = db.scalar(select(WorkOrder).where(WorkOrder.alert_id == a.id).order_by(WorkOrder.id.desc()))
+        out.append({**alert_out(a), "verdict": d.verdict if d else None,
+                    "work_order": {"id": w.id, "status": w.status} if w else None})
+    return out
 
 
 @router.get("/alerts/{alert_id}")
@@ -164,7 +186,7 @@ def alert_detail(alert_id: int, db: Session = Depends(get_db), user: User = Depe
         pts = [{"t": t.isoformat(), **{k: (None if pd.isna(v) else float(v)) for k, v in r.items()}}
                for t, r in agg.iterrows()]
     return {**alert_out(a), "evidence": a.evidence, "readings": pts,
-            "diagnoses": [diag_out(d) for d in ds], "work_orders": [wo_out(w, db) for w in ws]}
+            "diagnoses": [diag_out(d, db) for d in ds], "work_orders": [wo_out(w, db) for w in ws]}
 
 
 @router.post("/alerts/{alert_id}/diagnose")
@@ -173,7 +195,7 @@ def run_diagnosis(alert_id: int, db: Session = Depends(get_db),
     a = db.get(Alert, alert_id)
     if a is None:
         raise HTTPException(404, "Alert not found")
-    return diag_out(diagnose(db, a, actor=user.username))
+    return diag_out(diagnose(db, a, actor=user.username), db)
 
 
 @router.post("/diagnoses/{diag_id}/plan")

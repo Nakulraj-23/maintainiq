@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, routes
+from app.api import auth, routes, routes_v2
 from app.config import REPO_DIR
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -22,6 +22,7 @@ app.add_middleware(
 )
 app.include_router(auth.router)
 app.include_router(routes.router)
+app.include_router(routes_v2.router)
 
 
 @app.get("/api/health")
