@@ -1,0 +1,15 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.3, nodesep=0.5, ranksep=1.0, label="Figure 3: Class diagram - key code classes", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=12, shape=record, style=filled, fillcolor="#f8fafc"];
+  edge [fontname="DejaVu Sans", fontsize=11, arrowhead=vee];
+  TrainedDetector [label="{TrainedDetector (watcher/detector.py)|regimes: list of hour ranges\lbaseline: median and scale per regime and feature\lthreshold: float\lparams: dict\l|score(windows)\levidence(windows)\lto_json() / from_json()\l}"];
+  Allowed [label="{Allowed (planner/gate.py)|chunks: chunk id to passage text\lsignals: feature to evidence entry\ltools: tool name to tool output\l}"];
+  ClaimResult [label="{ClaimResult (planner/gate.py)|kind, text, refs\lkept: bool\lcheck: name of failed check or passed\lreason\lsupport: float\l|check_claim(...)\lgate(answer, allowed, valid_modes)\l}"];
+  LLMResult [label="{LLMResult (llm/router.py)|data: dict (validated JSON)\lprovider, model\llatency_ms\lcached: bool\l|complete_json(...)\l}"];
+  Tools [label="{Tools (planner/tools.py)||check_parts_stock()\lfind_downtime_slot()\lestimate_cost()\lrun_tool(name, args)\l}"];
+  TrainedDetector -> Alert [label="creates evidence for", style=dashed];
+  Alert [label="{Alert (table)|evidence (JSON)\l}", fillcolor="#fee2e2"];
+  Allowed -> ClaimResult [label="used by check_claim"];
+  LLMResult -> ClaimResult [label="model answer is\nchecked by the gate", style=dashed];
+  Tools -> LLMResult [label="model may only\nrequest these", style=dashed, dir=back];
+}

@@ -1,0 +1,25 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=18, rankdir=LR, bgcolor=white, pad=0.3, nodesep=0.35, ranksep=1.2, label="Figure 1: Use case diagram - MaintainIQ", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=15];
+  edge [fontname="DejaVu Sans", fontsize=12];
+  planner [label="Maintenance\nPlanner", shape=box, style="filled,rounded", fillcolor="#dbeafe", width=1.6, height=0.8];
+  supervisor [label="Shift\nSupervisor", shape=box, style="filled,rounded", fillcolor="#dcfce7", width=1.6, height=0.8];
+  admin [label="Admin", shape=box, style="filled,rounded", fillcolor="#fef3c7", width=1.6, height=0.8];
+  subgraph cluster_sys { label="MaintainIQ system boundary"; fontsize=16; style=dashed; color="#555555";
+    node [shape=ellipse, style=filled, fillcolor="#f8fafc"];
+    uc1 [label="UC1 Log in (role)\n[US1]"];
+    uc2 [label="UC2 Replay sensor data /\nview live dashboard [US2]"];
+    uc3 [label="UC3 View anomaly alert\nwith evidence [US3]"];
+    uc4 [label="UC4 Request cited\ndiagnosis [US4]"];
+    uc6 [label="UC5 See evidence gate\nverdict [US6]"];
+    uc5 [label="UC6 Draft work order\nusing tools [US5]"];
+    uc7 [label="UC7 Approve / reject work order\nwith reason [US7]"];
+    uc8 [label="UC8 View audit log [US7]"];
+  }
+  planner -> uc1; planner -> uc2; planner -> uc3; planner -> uc4; planner -> uc6; planner -> uc5; planner -> uc8;
+  supervisor -> uc1; supervisor -> uc2; supervisor -> uc3; supervisor -> uc4; supervisor -> uc7; supervisor -> uc8;
+  admin -> uc1; admin -> uc7 [style=dashed];
+  uc4 -> uc6 [label="<<include>>", style=dashed, constraint=false];
+  uc5 -> uc4 [label="<<extend>>", style=dashed, constraint=false];
+  admin -> supervisor [arrowhead=empty, label="can do everything\nsupervisor can", constraint=false];
+}

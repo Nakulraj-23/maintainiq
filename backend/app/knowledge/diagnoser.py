@@ -21,7 +21,7 @@ from app.llm.router import complete_json, register_offline
 from app.models import Alert, AuditEvent, Diagnosis, DocChunk
 from app.planner.gate import Allowed, gate
 
-CANDIDATE_DOCS = 2
+CANDIDATE_DOCS = 3
 
 SYSTEM = """You are a maintenance diagnosis assistant for an air compressor.
 You receive sensor evidence for one alert and numbered passages from the plant's failure-mode library.
@@ -78,7 +78,25 @@ def offline_diagnose(ctx: dict) -> dict:
     """
     if not ctx["candidates"]:
         return {"failure_mode": "unknown", "findings": [], "checks": [], "actions": []}
-    slug = ctx["candidates"][0]
+    from app.knowledge.embed import tokens
+    from app.planner.gate import stem
+
+    key = [s for s in ctx["signals"] if s.get("key")]
+
+    def fit(doc: str) -> float:
+        """How many of the alert's key signals the document's Symptoms passage talks about."""
+        sym = next((p for p in ctx["passages"] if p["doc"] == doc and p["section"] == "Symptoms"), None)
+        if sym is None:
+            return 0.0
+        words = {stem(w) for w in tokens(sym["text"])}
+        score = 0.0
+        for e in key:
+            label = {stem(w) for w in tokens(e["label"])} - {"averag", "compressor", "window", "share"}
+            score += len(label & words) / max(len(label), 1)
+        return score
+
+    # Rank candidates by symptom fit; ties keep the retrieval order.
+    slug = max(ctx["candidates"], key=lambda d: (fit(d), -ctx["candidates"].index(d)))
     sec = {p["section"].lower(): p for p in ctx["passages"] if p["doc"] == slug}
     sym = sec.get("symptoms")
     findings = []

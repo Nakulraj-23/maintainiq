@@ -2,6 +2,10 @@
   "run_date": "2026-12-20",
   "database": "maintainiq_test",
   "results": {
+    "status": {
+      "status": "Pass",
+      "actual": "GET /api/status -> 200; asset=APU-01 data_source=fixture, replay cursor=2026-01-15T00:00:00, watcher method=regime_robust_z_top2 trained 2026-01-01T00:00:00 to 2026-01-15T00:00:00, library_passages=44"
+    },
     "login_me": {
       "status": "Pass",
       "actual": "POST /api/auth/login -> 200, role=planner, token issued; GET /api/auth/me -> 200 {\"username\": \"planner\", \"full_name\": \"Maintenance Planner (demo)\", \"role\": \"planner\"}"
@@ -30,25 +34,41 @@
       "status": "Pass",
       "actual": "POST /api/alerts/1/diagnose -> verdict=supported, failure_mode=air-leak, provider=offline, lists={'kept': 7, 'removed': 0}"
     },
+    "alert_no_future": {
+      "status": "Pass",
+      "actual": "GET /api/alerts/1: 144 reading points, latest 2026-01-18T17:50:00 <= replay cursor 2026-01-18T18:00:00"
+    },
+    "plan_draft": {
+      "status": "Pass",
+      "actual": "POST /api/diagnoses/1/plan -> 200, status=pending_approval, tools called=['check_parts_stock', 'find_downtime_slot', 'estimate_cost'], cost_inr=8625.0, slot={'start': '2026-01-19T00:30:00', 'end': '2026-01-19T05:00:00'}"
+    },
+    "planner_cannot_approve": {
+      "status": "Pass",
+      "actual": "planner approve of work order 1 -> 403 ('Needs role: supervisor'); status stays pending_approval"
+    },
     "not_found_ids": {
       "status": "Pass",
       "actual": "diagnose unknown alert -> 404; plan unknown diagnosis -> 404; decide unknown work order -> 404"
     },
     "reject_path": {
       "status": "Pass",
-      "actual": "work order 1 drafted (pending_approval); reject with blank note -> 422; reject with note -> 200, status=rejected, decided_by=supervisor, note='Wait for next shutdown'"
+      "actual": "work order 2 drafted (pending_approval); reject with blank note -> 422; reject with note -> 200, status=rejected, decided_by=supervisor, note='Wait for next shutdown'"
     },
     "author_cannot_approve": {
       "status": "Pass",
-      "actual": "work order 2 drafted by supervisor; same supervisor approve -> 403 ('The person who drafted a work order cannot approve it'); a different user (admin) can decide -> 200"
+      "actual": "work order 3 drafted by supervisor; same supervisor approve -> 403 ('The person who drafted a work order cannot approve it'); a different user (admin) can decide -> 200"
     },
     "approve_books_slot": {
       "status": "Pass",
-      "actual": "work order 3 approved -> status=approved, booked downtime slots in DB=1; second decision -> 409"
+      "actual": "work order 4 approved -> status=approved, booked downtime slots in DB=1; second decision -> 409"
     },
     "audit_actions": {
       "status": "Pass",
-      "actual": "GET /api/audit -> 14 events; actions seen: ['alert.diagnosed', 'alert.opened', 'replay.started', 'user.login', 'watcher.trained', 'workorder.approved', 'workorder.drafted', 'workorder.rejected']; POST/PUT on /api/audit -> 405/404 (no write endpoint)"
+      "actual": "GET /api/audit -> 15 events; actions seen: ['alert.diagnosed', 'alert.opened', 'replay.started', 'user.login', 'watcher.trained', 'workorder.approved', 'workorder.drafted', 'workorder.rejected']; POST/PUT on /api/audit -> 405/404 (no write endpoint)"
+    },
+    "llm_calls": {
+      "status": "Pass",
+      "actual": "GET /api/llm-calls -> by_provider=[{'provider': 'offline', 'ok': True, 'calls': 17, 'avg_latency_ms': 0, 'tokens': 0}]"
     },
     "health": {
       "status": "Pass",

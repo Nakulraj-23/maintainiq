@@ -1,0 +1,23 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=LR, bgcolor=white, pad=0.3, nodesep=0.3, ranksep=0.8, compound=true, label="Figure 7: Deployment diagram - everything on one team laptop", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14, shape=box3d, style=filled, fillcolor="#f8fafc"];
+  edge [fontname="DejaVu Sans", fontsize=11];
+  subgraph cluster_laptop { label="Team laptop (Windows / macOS / Linux)"; style=filled; fillcolor="#f1f5f9"; color="#64748b"; fontsize=15;
+    browser [label="Web browser\n(MaintainIQ UI)"];
+    vite [label="Vite dev server\nport 5173"];
+    api [label="FastAPI (uvicorn)\nport 8000"];
+    subgraph cluster_docker { label="Docker Compose"; style=filled; fillcolor="#dbeafe"; color="#3b82f6";
+      pg [label="PostgreSQL 16\n+ pgvector\nport 5432", shape=cylinder]; }
+    ollama [label="Ollama\nqwen3:4b\nport 11434"];
+    fast [label="fastembed model\n(bge-small-en-v1.5)", shape=note];
+  }
+  subgraph cluster_net { label="Internet (free tiers)"; style=filled; fillcolor="#fefce8"; color="#eab308"; fontsize=15;
+    groq [label="Groq API\nopenai/gpt-oss-120b"]; gem [label="Google AI Studio\ngemini-2.5-flash"]; }
+  browser -> vite [label="page + /api calls"];
+  vite -> api [label="proxy /api\n(JWT header)"];
+  api -> pg [label="SQL"];
+  api -> ollama [label="3rd choice"];
+  api -> fast [label="load embeddings", style=dashed];
+  api -> groq [label="1st choice (HTTPS)"];
+  api -> gem [label="2nd (HTTPS)"];
+}

@@ -1,0 +1,12 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.4, ranksep=0.7, label="Figure 2C: Class diagram - platform tables (users, audit, LLM)", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14, shape=record, style=filled, fillcolor="#f8fafc"];
+  edge [fontname="DejaVu Sans", fontsize=12, arrowhead=none];
+  User [label="{User|id (PK)\lusername\lfull_name\lrole\lpassword_hash\l}"];
+  AuditEvent [label="{AuditEvent (append-only)|id (PK)\lts\lactor, action\lentity, entity_id\ldetails (JSON)\l}", fillcolor="#fef3c7"];
+  LLMCall [label="{LLMCall|id (PK)\lts, purpose\lprovider, model\lprompt_hash\linput/output tokens\llatency_ms, ok, cached\l}"];
+  LLMCache [label="{LLMCache|prompt_hash (PK)\lprovider, model\lresponse (JSON)\l}"];
+  {rank=same; User; AuditEvent;}
+  {rank=same; LLMCall; LLMCache;}
+  User -> LLMCall [style=invis];
+}

@@ -1,0 +1,18 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.4, ranksep=0.9, label="Figure 2A: Class diagram - telemetry and detection tables", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14, shape=record, style=filled, fillcolor="#f8fafc"];
+  edge [fontname="DejaVu Sans", fontsize=12, arrowhead=none];
+  Asset [label="{Asset|id (PK)\lcode, name, kind\ldata_source\l}"];
+  SensorReading [label="{SensorReading|id (PK)\lasset_id (FK)\lts\l15 signals (TP2, TP3, H1, ...)\l}"];
+  ReplayRun [label="{ReplayRun|id (PK)\lasset_id (FK)\lstart_ts, end_ts\lcursor_ts, status\l}"];
+  WatcherModel [label="{WatcherModel|id (PK)\lasset_id (FK)\ltrained_from, trained_to\lwindow_minutes\lthreshold\lstate (JSON)\l}"];
+  WindowScore [label="{WindowScore|id (PK)\lasset_id (FK)\lmodel_id (FK)\lwindow_start\lscore, flagged\lfeatures (JSON)\l}"];
+  Alert [label="{Alert|id (PK)\lasset_id (FK)\lstart_ts, end_ts\lpeak_score\lstatus\levidence (JSON)\l}", fillcolor="#fee2e2"];
+  {rank=same; SensorReading; ReplayRun; WatcherModel; Alert;}
+  {rank=same; WindowScore;}
+  Asset -> SensorReading [label="1..*"];
+  Asset -> ReplayRun [label="1..*"];
+  Asset -> WatcherModel [label="1..*"];
+  Asset -> Alert [label="1..*"];
+  WatcherModel -> WindowScore [label="1..*"];
+}

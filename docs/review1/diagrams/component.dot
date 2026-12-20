@@ -1,0 +1,30 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.3, nodesep=0.2, ranksep=0.55, compound=true, label="Figure 6: Component diagram - modular monolith", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14, shape=component, style=filled, fillcolor="#f8fafc"];
+  edge [fontname="DejaVu Sans", fontsize=11];
+  subgraph cluster_fe { label="Frontend (React 19, TypeScript, Vite)"; style=filled; fillcolor="#eff6ff"; color="#93c5fd";
+    ui [label="UI screens:\nLogin, Live, Alerts,\nWork orders, Audit"]; apiclient [label="API client\n(JWT in header)"]; }
+  subgraph cluster_be { label="Backend: one FastAPI process"; style=filled; fillcolor="#f0fdf4"; color="#86efac";
+    auth [label="api/auth.py\nlogin, JWT, roles"];
+    routes [label="api/routes.py\nREST endpoints /api"];
+    replay [label="replay.py\ncursor + step"];
+    watcher [label="watcher/\nfeatures, detector"];
+    diagnoser [label="knowledge/\nlibrary, embed,\ndiagnoser"];
+    gate [label="planner/gate.py\nevidence gate"];
+    planner [label="planner/\nplanner, tools"];
+    router [label="llm/router.py\nprovider order,\ncache, log"];
+    orm [label="models.py, db.py\nSQLAlchemy,\nAlembic"];
+    cli [label="cli.py\ntrain, evaluate"];
+  }
+  subgraph cluster_ext { label="Outside the process"; style=filled; fillcolor="#fefce8"; color="#fde047";
+    db [label="PostgreSQL 16\n+ pgvector\n(Docker)", shape=cylinder];
+    groq [label="Groq API"]; gemini [label="Google AI Studio\n(Gemini)"]; ollama [label="Ollama (local)\nqwen3:4b"];
+  }
+  ui -> apiclient; apiclient -> routes [label="REST/JSON"];
+  routes -> auth; routes -> replay; routes -> watcher; routes -> diagnoser; routes -> planner;
+  replay -> watcher; diagnoser -> gate [label="statements"]; planner -> gate [label="work-order checks"];
+  diagnoser -> router; planner -> router;
+  watcher -> orm; diagnoser -> orm; planner -> orm; replay -> orm; auth -> orm; router -> orm; cli -> watcher;
+  orm -> db;
+  router -> groq [label="1st"]; router -> gemini [label="2nd"]; router -> ollama [label="3rd"];
+}

@@ -1,0 +1,36 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.45, ranksep=0.7, label="Figure 5B: Data flow diagram - Level 1 (diagnosis, gate, planning, approval)", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12];
+  planner [label="Planner", shape=box, style=filled, fillcolor="#dbeafe"];
+  supervisor [label="Supervisor", shape=box, style=filled, fillcolor="#dcfce7"];
+  llm [label="LLM providers", shape=box, style=filled, fillcolor="#e5e7eb"];
+  node [shape=ellipse, style=filled, fillcolor="#f8fafc"];
+  p4 [label="4.0 Diagnoser:\nretrieve + ask LLM"];
+  p5 [label="5.0 Evidence gate"];
+  p6 [label="6.0 Planner:\ntools + draft\nwork order"];
+  p7 [label="7.0 Approval\nand audit"];
+  node [shape=box, style=filled, fillcolor="#fef9c3"];
+  d3 [label="D3 alerts"];
+  d4 [label="D4 doc_chunks\n(failure-mode library)"];
+  d5 [label="D5 diagnoses,\nllm_calls, llm_cache"];
+  d6 [label="D6 parts, downtime_slots,\nwork_orders"];
+  d7 [label="D7 audit_events"];
+  {rank=same; d3; d4; planner;}
+  {rank=same; llm; p5;}
+  planner -> p4 [label="diagnose"];
+  d3 -> p4 [label="evidence"];
+  d4 -> p4 [label="top passages"];
+  p4 -> llm [label="prompt"];
+  llm -> p4 [label="JSON", constraint=false];
+  p4 -> p5 [label="statements\n+ citations"];
+  p5 -> d5 [label="kept, removed,\nverdict"];
+  d5 -> p6 [label="gated diagnosis"];
+  planner -> p6 [label="draft order", constraint=false];
+  p6 -> llm [label="tool calls", constraint=false];
+  d6 -> p6 [label="stock, free slots", dir=both];
+  p6 -> p7 [label="pending_approval"];
+  supervisor -> p7 [label="approve / reject\n+ note"];
+  p7 -> d6 [label="status, slot\nbooked"];
+  p7 -> d7 [style=dashed, label="every action"];
+}

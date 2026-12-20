@@ -1,0 +1,13 @@
+digraph G {
+  rankdir=TB; nodesep=0.2; ranksep=0.14; dpi=300;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=9, fillcolor="#EAF1FB", color="#2F5597", margin="0.06,0.03", width=3.3, height=0.3];
+  edge [color="#2F5597", arrowsize=0.6];
+  s [label="1  Sensor replay (MetroPT-3, no future data)"];
+  w [label="2  Watcher: regime robust-z, 2-hour rule"];
+  r [label="3  Hybrid retrieval: pgvector + BM25 + RRF"];
+  l [label="4  LLM diagnoser (JSON, cited statements)", fillcolor="#FFF4DC", color="#B7791F"];
+  g [label="5  Evidence gate: 6 checks, keep / remove / abstain", fillcolor="#E3F4E6", color="#2E7D32", penwidth=2, fontsize=9];
+  p [label="6  Bounded planner (max 5 tool calls)"];
+  h [label="7  Supervisor approval + audit log", fillcolor="#FBE7E7", color="#B03A3A"];
+  s -> w -> r -> l -> g -> p -> h;
+}

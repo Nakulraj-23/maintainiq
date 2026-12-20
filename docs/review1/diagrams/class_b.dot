@@ -1,0 +1,20 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.4, ranksep=0.9, label="Figure 2B: Class diagram - diagnosis, work order and approval tables", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14, shape=record, style=filled, fillcolor="#f8fafc"];
+  edge [fontname="DejaVu Sans", fontsize=12, arrowhead=none];
+  Alert [label="{Alert|id (PK)\lasset_id (FK)\lstart_ts, end_ts\lpeak_score\lstatus\levidence (JSON)\l}", fillcolor="#fee2e2"];
+  DocChunk [label="{DocChunk|id (PK)\ldoc_slug, doc_title\lsection, text\lembedding vector(384)\l}"];
+  Diagnosis [label="{Diagnosis|id (PK)\lalert_id (FK)\lprovider, model\lretrieved (JSON)\lraw (JSON)\lgated (JSON)\lverdict\l}", fillcolor="#fee2e2"];
+  WorkOrder [label="{WorkOrder|id (PK)\lalert_id (FK)\ldiagnosis_id (FK)\lslot_id (FK)\lstatus\lplan (JSON), cost_inr\lcreated_by, decided_by\ldecision_note\l}", fillcolor="#fee2e2"];
+  DowntimeSlot [label="{DowntimeSlot|id (PK)\lasset_id (FK)\lstart_ts, end_ts\lbooked\l}"];
+  Part [label="{Part|id (PK)\lpart_no, name\lkeywords\lstock_qty\lunit_cost_inr\llead_days\l}"];
+  {rank=same; Alert; DocChunk;}
+  {rank=same; Diagnosis; DowntimeSlot; Part;}
+  {rank=same; WorkOrder;}
+  Alert -> Diagnosis [label="1..*"];
+  Alert -> WorkOrder [label="1..*"];
+  Diagnosis -> WorkOrder [label="1..*"];
+  DowntimeSlot -> WorkOrder [label="0..1 booked by"];
+  DocChunk -> Diagnosis [style=dashed, arrowhead=vee, label="retrieved ids\n(in JSON)"];
+  Part -> WorkOrder [style=dashed, arrowhead=vee, label="parts in plan\n(in JSON)"];
+}

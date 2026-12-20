@@ -1,0 +1,19 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.3, nodesep=0.7, ranksep=1.6, label="Figure 4: Data flow diagram - Level 0 (context)", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12];
+  planner [label="Maintenance\nPlanner", shape=box, style=filled, fillcolor="#dbeafe"];
+  supervisor [label="Shift\nSupervisor", shape=box, style=filled, fillcolor="#dcfce7"];
+  admin [label="Admin", shape=box, style=filled, fillcolor="#fef3c7"];
+  metropt [label="MetroPT-3 dataset\n(CSV, offline)", shape=box, style=filled, fillcolor="#e5e7eb"];
+  llm [label="LLM providers\n(Groq, Gemini, Ollama)", shape=box, style=filled, fillcolor="#e5e7eb"];
+  sys [label="0\nMaintainIQ\n(evidence-gated AI\nmaintenance assistant)", shape=circle, style=filled, fillcolor="#f8fafc", width=2.4, fontsize=15];
+  planner -> sys [label="login, replay steps,\ndiagnose and draft requests"];
+  supervisor -> sys [label="login, approve /\nreject + reason"];
+  admin -> sys [label="login, all actions"];
+  sys -> planner [label="dashboard, alerts, cited diagnosis,\ngate verdict, draft work order"];
+  sys -> supervisor [label="work orders to decide,\naudit log"];
+  metropt -> sys [label="sensor readings\n(10 s)"];
+  sys -> llm [label="prompt: evidence +\nretrieved passages"];
+  llm -> sys [label="JSON answer"];
+}

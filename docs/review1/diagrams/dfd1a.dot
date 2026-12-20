@@ -1,0 +1,28 @@
+digraph G {
+  graph [fontname="DejaVu Sans", fontsize=20, rankdir=TB, bgcolor=white, pad=0.25, nodesep=0.5, ranksep=0.7, label="Figure 5A: Data flow diagram - Level 1 (login, replay and watcher)", labelloc=t];
+  node [fontname="DejaVu Sans", fontsize=14];
+  edge [fontname="DejaVu Sans", fontsize=12];
+  planner [label="Planner /\nSupervisor /\nAdmin", shape=box, style=filled, fillcolor="#dbeafe"];
+  metropt [label="MetroPT-3 CSV\n(offline file)", shape=box, style=filled, fillcolor="#e5e7eb"];
+  node [shape=ellipse, style=filled, fillcolor="#f8fafc"];
+  p1 [label="1.0 Authenticate\nand authorise"];
+  p2 [label="2.0 Replay\nsensor data"];
+  p3 [label="3.0 Watcher:\nscore windows,\nopen alerts"];
+  node [shape=box, style=filled, fillcolor="#fef9c3"];
+  d1 [label="D1 users"];
+  d2 [label="D2 sensor_readings,\nreplay_runs"];
+  d3 [label="D3 watcher_models,\nwindow_scores, alerts"];
+  d7 [label="D7 audit_events"];
+  {rank=same; p1; p2;}
+  {rank=same; d1; d2;}
+  planner -> p1 [label="username,\npassword"];
+  p1 -> planner [label="JWT with role", constraint=false];
+  p1 -> d1 [dir=both, label="check"];
+  planner -> p2 [label="step / run\nto next alert"];
+  metropt -> d2 [label="ingest"];
+  d2 -> p2 [label="readings up to\nthe cursor", constraint=false];
+  p2 -> p3 [label="new hours"];
+  p3 -> d3 [label="scores, alerts\n+ evidence"];
+  p3 -> d7 [style=dashed, label="events"];
+  p1 -> d7 [style=dashed, label="login"];
+}
