@@ -18,6 +18,16 @@ from app import models  # noqa: E402,F401  (registers tables)
 from app.db import Base, SessionLocal, ensure_extensions, get_engine  # noqa: E402
 
 
+@pytest.fixture(scope="session", autouse=True)
+def ensure_fixture():
+    """Create the synthetic test data on first run, so a fresh clone just works."""
+    from app.config import get_settings
+    from app.data import fixture
+
+    if not get_settings().fixture_csv.exists():
+        fixture.main()
+
+
 @pytest.fixture(scope="session")
 def engine():
     eng = get_engine()
